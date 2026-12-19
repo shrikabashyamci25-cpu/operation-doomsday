@@ -8,5 +8,5 @@
   "shockwave": 2,
   "base_map": "ml/outputs/risk_map.json + zone-model probabilities (seed 7)",
   "zones_degraded": 10,
-  "generated_at": "2026-12-19T09:24:21+00:00"
+  "generated_at": "2026-12-19T09:35:25+00:00"
 }

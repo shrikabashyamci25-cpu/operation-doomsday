@@ -101,12 +101,82 @@ def index():
     return send_from_directory(STATIC_DIR, "viewer.html")
 
 
+# ------------------------------------------------- Multiverse Command UI (ui/)
+# The teammate's UI and its API run inside this server at /ui/. Her ui/app.py and
+# ui/engine.py are loaded unchanged, so `python ui/app.py` (port 5055) still works too.
+_ui_module = None
+_ui_lock = threading.Lock()
+BACK_LINK = (
+    '<a href="/" style="position:fixed;right:16px;bottom:14px;z-index:999;font:600 11px/1 '
+    "'Courier New',monospace;letter-spacing:.13em;color:#53e8f7;background:#03040acc;border:1px solid "
+    '#53e8f766;padding:8px 12px;text-decoration:none">☢ ZERO HOUR SWARM ↗</a>'
+)
+
+
+def _ui():
+    """Her ui/app.py as a module (imports engine.py, the aiml model and YOLO cache)."""
+    global _ui_module
+    with _ui_lock:
+        if _ui_module is None:
+            import importlib.util
+
+            ui_root = os.path.dirname(UI_DIR)
+            if ui_root not in sys.path:
+                sys.path.insert(0, ui_root)
+            spec = importlib.util.spec_from_file_location("multiverse_ui_app", os.path.join(ui_root, "app.py"))
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            _ui_module = module
+    return _ui_module
+
+
 @app.get("/ui")
+def multiverse_ui_redirect():
+    from flask import redirect
+    return redirect("/ui/")
+
+
 @app.get("/ui/")
 def multiverse_ui():
-    """Multiverse Command UI, self-contained replay build (ui/dist/offline.html).
-    For live runs start the full UI app: python ui/app.py -> http://127.0.0.1:5055"""
-    return send_from_directory(UI_DIR, "offline.html")
+    """Her index.html, plus a link back to the Zero Hour swarm viewer."""
+    with open(os.path.join(UI_DIR, "index.html"), encoding="utf-8") as f:
+        page = f.read()
+    return page.replace("</body>", BACK_LINK + "</body>", 1), 200, {"Content-Type": "text/html; charset=utf-8"}
+
+
+@app.get("/ui/api/catalog.json")
+def multiverse_catalog():
+    ui = _ui()
+    return jsonify(ui.catalog(ui.FRAMES, True))
+
+
+@app.get("/ui/api/photo/<int:i>.jpg")
+def multiverse_photo(i):
+    ui = _ui()
+    if i >= len(ui.FRAMES):
+        return _bad_request("Unknown image", 404)
+    return send_from_directory(ui.PHOTOS, ui.FRAMES[i])
+
+
+@app.get("/ui/api/run/<int:i>.json")
+def multiverse_run(i):
+    ui = _ui()
+    if i >= len(ui.FRAMES):
+        return _bad_request("Unknown image", 404)
+    live = request.args.get("live") == "1"
+    try:
+        return jsonify(ui.run(ui.FRAMES[i], live))
+    except Exception:
+        app.logger.exception("Multiverse mission failed")
+        msg = ("Live inference failed. Check the YOLO installation and weights." if live
+               else "Simulation failed. Check the server log.")
+        return _bad_request(msg, 503)
+
+
+@app.get("/ui/<path:filename>")
+def multiverse_static(filename):
+    """style.css, space.js, mission.js, assets/*.webp, offline.html."""
+    return send_from_directory(UI_DIR, filename)
 
 
 @app.get("/state")

@@ -26,7 +26,7 @@ cd robotics
 python app.py
 ```
 
-Then open http://127.0.0.1:5000 in your browser. The Multiverse Command UI is at http://127.0.0.1:5000/ui (button in the top-right of the viewer).
+Then open http://127.0.0.1:5000 in your browser. The Multiverse Command UI runs on the same server at http://127.0.0.1:5000/ui/ (button in the top-right of the viewer), with its live API; `python ui/app.py` (port 5055) still works on its own.
 
 ## Team
 
