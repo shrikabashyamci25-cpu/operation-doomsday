@@ -69,7 +69,8 @@ function dive(){
  later(1300,()=>document.body.className='ground')
  later(3000,scan)
 }
-let meta,run,photo=0,zone=148,frame,playing=false,position=0,speed=1,token=0
+let meta,run,photo=0,zone=148,frame,playing=false,position=0,speed=1,token=0,liveMode=false,upload=null
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const names=['Safe','Unstable','Collapsing'],tones=[cyan,gold,red]
 const tag=(s,f)=>cmd(s,f,'link')
 const address=k=>String.fromCharCode(65+Math.floor(k/20))+(k%20+1)
@@ -141,25 +142,46 @@ function drawGrid(){
  }
  probe()
 }
-async function scan(live=false){
+async function scan(live=liveMode){
  const id=++token
  show('scan',3,cyan,'Redwing · DRONE 01',tag('← Risk grid','intel()'))
+ if(upload&&run&&run.scan.key.startsWith('upload/')){renderScan();return}
  ui.innerHTML=eye(live?'Running YOLOv8n on CPU…':'Synchronising drone feed…')
  try{run=await getData('api/run/'+photo+'.json'+(live?'?live=1':''))}
  catch{
-  if(id===token&&stage==='scan')ui.innerHTML='<div class="window"><h2>Scan unavailable</h2><p>Check the server and YOLO installation. Cached mode uses saved model predictions.</p>'+cmd('Retry cached scan','scan()')+'</div>'
+  if(id===token&&stage==='scan')ui.innerHTML='<div class="window"><h2>Scan unavailable</h2><p>Check the server and YOLO installation. Cached mode uses saved model predictions.</p>'+cmd('Retry cached scan','liveMode=false;scan()')+'</div>'
   return
  }
  if(id!==token||stage!=='scan')return
- const s=run.scan
+ renderScan()
+}
+function renderScan(){
+ const s=run.scan,img=upload||('api/photo/'+photo+'.jpg')
+ const badge=s.mode.toUpperCase()+(s.inference_ms!=null?' · '+s.inference_ms+' ms':'')
  $('city').className=''
- ui.innerHTML='<div class="deck vision"><div class="camera"><svg viewBox="0 0 '+s.width+' '+s.height+'"><image width="'+s.width+'" height="'+s.height+'" href="api/photo/'+photo+'.jpg"/><path stroke="#53e8f799" stroke-dasharray="10 6" d="M0 '+s.height/2+'h'+s.width+'M'+s.width/2+' 0v'+s.height+'"/>'+s.people.map((p,i)=>{
+ ui.innerHTML='<div class="deck vision"><div class="camera"><svg viewBox="0 0 '+s.width+' '+s.height+'"><image width="'+s.width+'" height="'+s.height+'" href="'+img+'"/><path stroke="#53e8f799" stroke-dasharray="10 6" d="M0 '+s.height/2+'h'+s.width+'M'+s.width/2+' 0v'+s.height+'"/>'+s.people.map((p,i)=>{
   let [x,y,r,b]=p.box
   return '<rect class="bbox" style="animation-delay:'+(i*.065)+'s" onclick="detail('+i+')" x="'+x+'" y="'+y+'" width="'+(r-x)+'" height="'+(b-y)+'"><title>'+p.zone+' · '+pct(p.confidence)+'</title></rect>'
- }).join('')+'</svg><div class="readout">Aerial frame '+(photo+1)+' / '+meta.keys.length+'<b>Simulation grid · 20 × 15</b></div></div><section>'+eye(s.mode)+'<h2>'+s.people.length+' people detected</h2><p>Person class only. Survival and injury status are unknown. Locations map to simulated cells.</p><div class="counts">'+['A1','A2','B1','B2'].map(q=>'<span>'+q+' <b>'+s.people.filter(p=>p.zone===q).length+'</b></span>').join('')+'</div><div id="person"></div><div class="actions">'+tag('Next image →','nextPhoto()')+tag('Rescan','scan()')+(meta.local?tag('Run YOLO live','scan(true)'):'<small>Hosted replay · live inference in Flask</small>')+(s.people.length?cmd('Deploy Iron Legion','swarmView(false)'):'<p>No targets. Select another frame.</p>')+'</div></section></div>'
+ }).join('')+'</svg><div class="readout">'+(upload?'Uploaded · '+esc(s.key.slice(7)):'Aerial frame '+(photo+1)+' / '+meta.keys.length)+'<b>Simulation grid · 20 × 15</b></div></div><section>'+eye(badge)+'<h2>'+s.people.length+' people detected</h2><p>Person class only. Survival and injury status are unknown. Locations map to simulated cells.</p><div class="counts">'+['A1','A2','B1','B2'].map(q=>'<span>'+q+' <b>'+s.people.filter(p=>p.zone===q).length+'</b></span>').join('')+'</div><div id="person"></div><div class="actions">'+tag('Next image →','nextPhoto()')+tag('Rescan','scan()')+(meta.local?tag(liveMode?'Mode: LIVE ⇄ cached':'Mode: CACHED ⇄ live','toggleMode()')+tag('Upload image ↑','pickImage()'):'<small>Hosted replay · live inference in Flask</small>')+(s.people.length?cmd('Deploy Iron Legion','swarmView(false)'):'<p>No targets. Select another frame.</p>')+'</div></section></div>'
  if(s.people.length)detail(0)
 }
-function nextPhoto(){photo=(photo+1)%meta.keys.length;scan()}
+function nextPhoto(){photo=(photo+1)%meta.keys.length;clearUpload();scan()}
+function clearUpload(){if(upload)URL.revokeObjectURL(upload);upload=null}
+function toggleMode(){liveMode=!liveMode;clearUpload();scan()}
+function pickImage(){
+ const f=document.createElement('input');f.type='file';f.accept='image/*'
+ f.onchange=()=>f.files[0]&&uploadImage(f.files[0]);f.click()
+}
+async function uploadImage(file){
+ const id=++token
+ ui.innerHTML=eye('Uploading · running YOLOv8n on CPU…')
+ const body=new FormData();body.append('image',file)
+ let r,data
+ try{r=await fetch('api/detect',{method:'POST',body});data=await r.json()}catch{data={error:'Server unreachable.'}}
+ if(id!==token||stage!=='scan')return
+ if(!r||!r.ok){ui.innerHTML='<div class="window"><h2>Live inference failed</h2><p>'+esc(data.error||'')+' Cached playback still works.</p>'+cmd('Back to cached feed','liveMode=false;clearUpload();scan()')+'</div>';return}
+ clearUpload();upload=URL.createObjectURL(file);run=data;renderScan()
+}
 function detail(i){
  const p=run.scan.people[i]
  document.querySelectorAll('.bbox').forEach((el,j)=>el.classList.toggle('active',i===j))

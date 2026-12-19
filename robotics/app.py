@@ -7,6 +7,7 @@ See README_INTEGRATION.md for every endpoint and data format.
 from __future__ import annotations
 
 import os
+import time
 import subprocess
 import sys
 import threading
@@ -42,6 +43,7 @@ from world import World, load_shelters
 # STATIC_DIR is absolute (built from BASE_DIR in config.py), so this works from any cwd.
 app = Flask(__name__, static_folder=STATIC_DIR)
 CORS(app)
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024  # uploads for live YOLO
 
 
 # --------------------------------------------------------------- JSON errors
@@ -158,19 +160,79 @@ def multiverse_photo(i):
     return send_from_directory(ui.PHOTOS, ui.FRAMES[i])
 
 
+def _log_mission(result, label, started):
+    """One readable line per request, for judges watching the terminal."""
+    scan = result["scan"]
+    total = (time.perf_counter() - started) * 1000
+    n = len(scan["people"])
+    if "inference_ms" in scan:
+        print(f"[LIVE INFERENCE] Processed {label} in {scan['inference_ms']}ms - {n} people detected "
+              f"(full mission {total:.0f}ms)", flush=True)
+    else:
+        print(f"[CACHED] Served {label} from cached YOLOv8n detections - {n} people "
+              f"(mission {total:.0f}ms)", flush=True)
+    return result
+
+
+def _mission_or_error(make, label, live):
+    started = time.perf_counter()
+    if live:
+        print(f"[LIVE INFERENCE] Running YOLOv8n on {label}...", flush=True)
+    try:
+        return jsonify(_log_mission(make(), label, started))
+    except Exception as exc:
+        app.logger.exception("Multiverse mission failed")
+        print(f"[{'LIVE INFERENCE' if live else 'CACHED'}] FAILED on {label}: {exc}", flush=True)
+        msg = ("Live inference failed. Check the YOLO installation and weights." if live
+               else "Simulation failed. Check the server log.")
+        return _bad_request(msg, 503)
+
+
 @app.get("/ui/api/run/<int:i>.json")
 def multiverse_run(i):
+    """Cached playback (default) or ?live=1 for YOLOv8n on this frame. Same JSON either way."""
     ui = _ui()
     if i >= len(ui.FRAMES):
         return _bad_request("Unknown image", 404)
     live = request.args.get("live") == "1"
+    return _mission_or_error(lambda: ui.run(ui.FRAMES[i], live), f"frame {i}", live)
+
+
+UPLOAD_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+
+
+@app.post("/ui/api/detect")
+def multiverse_detect():
+    """Live YOLOv8n. Send multipart field 'image' (any photo), or JSON {"frame": i} for a stored
+    frame. Returns the same JSON as /ui/api/run/<i>.json, so the frontend renders it unchanged."""
+    ui = _ui()
+    upload = request.files.get("image")
+    if upload is None:
+        body = request.get_json(silent=True) or {}
+        i = body.get("frame")
+        if not isinstance(i, int) or not 0 <= i < len(ui.FRAMES):
+            return _bad_request("Send an image file as 'image', or JSON {\"frame\": <index>}.")
+        return _mission_or_error(lambda: ui.run(ui.FRAMES[i], True), f"frame {i}", True)
+
+    import tempfile
+    from werkzeug.utils import secure_filename
+
+    name = secure_filename(upload.filename or "") or "upload.jpg"
+    ext = os.path.splitext(name)[1].lower()
+    if ext not in UPLOAD_TYPES:
+        return _bad_request(f"Unsupported image type '{ext or '?'}'. Use JPG, PNG, WEBP or BMP.")
+    fd, path = tempfile.mkstemp(suffix=ext)
+    os.close(fd)
     try:
-        return jsonify(ui.run(ui.FRAMES[i], live))
-    except Exception:
-        app.logger.exception("Multiverse mission failed")
-        msg = ("Live inference failed. Check the YOLO installation and weights." if live
-               else "Simulation failed. Check the server log.")
-        return _bad_request(msg, 503)
+        upload.save(path)
+        import cv2
+        if cv2.imread(path) is None:
+            print(f"[LIVE INFERENCE] Rejected upload '{name}': not a readable image", flush=True)
+            return _bad_request("That file is not a readable image.")
+        return _mission_or_error(
+            lambda: ui.mission(ui.detect_file(path, "upload/" + name)), f"upload '{name}'", True)
+    finally:
+        os.remove(path)
 
 
 @app.get("/ui/<path:filename>")
@@ -459,4 +521,5 @@ def ml_status():
 
 
 if __name__ == "__main__":
-    app.run(port=5000, debug=True)
+    # No auto-reloader: loading YOLO/torch touches files and would restart the server mid-request.
+    app.run(port=5000, debug=True, use_reloader=False)

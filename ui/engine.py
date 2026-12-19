@@ -1,5 +1,5 @@
 """Mission coordinator. No global Flask service or background poller required."""
-import sys, json, copy, base64
+import sys, json, copy, base64, time
 from pathlib import Path
 from collections import Counter
 from functools import lru_cache
@@ -33,15 +33,30 @@ lock = RLock()
 def detect(key, live=False):
     if key not in FRAMES:
         raise ValueError('Unknown photograph')
-    data = infer(PHOTOS / key) if live else CACHE[key]
+    if not live:
+        return to_scan(key, CACHE[key], False)
+    t = time.perf_counter()
+    data = infer(PHOTOS / key)
+    return to_scan(key, data, True, (time.perf_counter()-t)*1000)
+
+def detect_file(path, name):
+    """Live YOLOv8n on any image (uploads). Same scan structure as detect()."""
+    t = time.perf_counter()
+    data = infer(Path(path))
+    return to_scan(name, data, True, (time.perf_counter()-t)*1000)
+
+def to_scan(key, data, live, ms=None):
     people = []
     for l,t,r,b,conf in data['boxes']:
         u,v = (l+r)/2/data['width'], (t+b)/2/data['height']
         x,y = max(0,min(19,int(20*u))), max(0,min(14,int(15*v)))
         area = ('A' if v<.5 else 'B') + ('1' if u<.5 else '2')
         people.append(dict(x=x,y=y,zone=area,confidence=conf,box=[l,t,r,b]))
-    return dict(key=key,width=data['width'],height=data['height'],people=people,
+    scan = dict(key=key,width=data['width'],height=data['height'],people=people,
                 mode='Live YOLOv8n' if live else 'Cached YOLOv8n')
+    if ms is not None:
+        scan['inference_ms'] = round(ms)
+    return scan
 
 class Forecast:
     """Seeded per-tick predictions shared by counterfactual runs."""

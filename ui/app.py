@@ -1,7 +1,7 @@
 """Serve local simulations, or export a read-only replay for static hosting."""
 from flask import Flask, jsonify, request, send_from_directory
-from engine import (FRAMES, PHOTOS, Mission, forecast, detect, copy, json, Path)
-import sys, shutil
+from engine import (FRAMES, PHOTOS, Mission, forecast, detect, detect_file, copy, json, Path)
+import sys, shutil, os, time, tempfile
 app=Flask(__name__,static_folder='dist',static_url_path='')
 
 def catalog(keys,local):
@@ -10,7 +10,10 @@ def catalog(keys,local):
                 ranges=f.ranges,initial=f.get(0))
 
 def run(key,live):
-    scan=detect(key,live)
+    return mission(detect(key,live))
+
+def mission(scan):
+    """Detections -> full mission JSON (scan, before, 3 policy branches, features)."""
     sim=Mission(scan)
     before=sim.approach()
     branches=[copy.deepcopy(sim).relocate(i) for i in range(3)]
@@ -42,6 +45,29 @@ def simulate(i):
     except Exception:
         app.logger.exception('Mission failed')
         return jsonify(error='Live inference failed. Check the YOLO installation and weights.' if live else 'Simulation failed. Check the server log.'),503
+
+@app.post('/api/detect')
+def detect_upload():
+    """Live YOLOv8n on an uploaded image ('image' field). Same JSON as /api/run/<i>.json."""
+    f=request.files.get('image')
+    ext=os.path.splitext(f.filename or '')[1].lower() if f else ''
+    if ext not in ('.jpg','.jpeg','.png','.webp','.bmp'):
+        return jsonify(error='Send a JPG, PNG, WEBP or BMP image as the "image" field.'),400
+    fd,path=tempfile.mkstemp(suffix=ext); os.close(fd)
+    try:
+        f.save(path); t=time.perf_counter()
+        import cv2
+        if cv2.imread(path) is None:
+            return jsonify(error='That file is not a readable image.'),400
+        result=mission(detect_file(path,'upload/'+os.path.basename(f.filename)))
+        print(f"[LIVE INFERENCE] Processed upload in {result['scan']['inference_ms']}ms - "
+              f"{len(result['scan']['people'])} people detected (full mission {(time.perf_counter()-t)*1000:.0f}ms)",flush=True)
+        return jsonify(result)
+    except Exception:
+        app.logger.exception('Upload failed')
+        return jsonify(error='Live inference failed. Check the YOLO installation and weights.'),503
+    finally:
+        os.remove(path)
 
 def export(folder):
     api=Path(folder)/'api'
