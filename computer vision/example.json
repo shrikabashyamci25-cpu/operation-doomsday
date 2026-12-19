@@ -1,0 +1,266 @@
+{
+  "detections": [
+    {
+      "bbox_px": [
+        841.34,
+        290.32,
+        856.69,
+        338.47
+      ],
+      "center_px": [
+        849.02,
+        314.39
+      ],
+      "confidence": 0.74454,
+      "coordinates": [
+        249.71,
+        164.39
+      ],
+      "id": 1,
+      "zone_id": "A2"
+    },
+    {
+      "bbox_px": [
+        323.58,
+        409.8,
+        354.91,
+        460.35
+      ],
+      "center_px": [
+        339.25,
+        435.08
+      ],
+      "confidence": 0.72039,
+      "coordinates": [
+        99.778,
+        227.49
+      ],
+      "id": 2,
+      "zone_id": "B1"
+    },
+    {
+      "bbox_px": [
+        870.11,
+        737.98,
+        906.96,
+        765
+      ],
+      "center_px": [
+        888.54,
+        751.49
+      ],
+      "confidence": 0.60703,
+      "coordinates": [
+        261.334,
+        392.936
+      ],
+      "id": 3,
+      "zone_id": "B2"
+    },
+    {
+      "bbox_px": [
+        897.58,
+        244.45,
+        912.65,
+        292.25
+      ],
+      "center_px": [
+        905.12,
+        268.35
+      ],
+      "confidence": 0.5909,
+      "coordinates": [
+        266.21,
+        140.314
+      ],
+      "id": 4,
+      "zone_id": "A2"
+    },
+    {
+      "bbox_px": [
+        191.36,
+        131.94,
+        206.65,
+        158.67
+      ],
+      "center_px": [
+        199,
+        145.31
+      ],
+      "confidence": 0.53641,
+      "coordinates": [
+        58.531,
+        75.976
+      ],
+      "id": 5,
+      "zone_id": "A1"
+    },
+    {
+      "bbox_px": [
+        395.84,
+        120.51,
+        412.06,
+        150.22
+      ],
+      "center_px": [
+        403.95,
+        135.37
+      ],
+      "confidence": 0.46015,
+      "coordinates": [
+        118.809,
+        70.779
+      ],
+      "id": 6,
+      "zone_id": "A1"
+    },
+    {
+      "bbox_px": [
+        586.71,
+        120.92,
+        597.22,
+        146.83
+      ],
+      "center_px": [
+        591.97,
+        133.88
+      ],
+      "confidence": 0.44584,
+      "coordinates": [
+        174.107,
+        70
+      ],
+      "id": 7,
+      "zone_id": "A1"
+    },
+    {
+      "bbox_px": [
+        1221.62,
+        242.18,
+        1237.91,
+        275.78
+      ],
+      "center_px": [
+        1229.76,
+        258.98
+      ],
+      "confidence": 0.40706,
+      "coordinates": [
+        361.696,
+        135.414
+      ],
+      "id": 8,
+      "zone_id": "A2"
+    },
+    {
+      "bbox_px": [
+        383.2,
+        134.23,
+        398.74,
+        160.45
+      ],
+      "center_px": [
+        390.97,
+        147.34
+      ],
+      "confidence": 0.38326,
+      "coordinates": [
+        114.991,
+        77.041
+      ],
+      "id": 9,
+      "zone_id": "A1"
+    },
+    {
+      "bbox_px": [
+        833.31,
+        156.36,
+        843.6,
+        177.06
+      ],
+      "center_px": [
+        838.45,
+        166.71
+      ],
+      "confidence": 0.35005,
+      "coordinates": [
+        246.604,
+        87.169
+      ],
+      "id": 10,
+      "zone_id": "A2"
+    }
+  ],
+  "drone_id": "DRONE_01",
+  "frame": "val/0000346_03921_d_0000366.jpg",
+  "height": 765,
+  "mapping": "simulated 400x400 XY, origin NW, +Y south. Zone coordinates are detection centroids.",
+  "mode": "live inference",
+  "model": "COCO YOLOv8n / 1280 / conf 0.30",
+  "observed_at": "2026-12-19T05:55:21.557212+00:00",
+  "people_detected": 10,
+  "priority_order": [
+    "A1",
+    "A2",
+    "B2",
+    "B1"
+  ],
+  "risk_source": "simulated",
+  "scan_id": 502,
+  "universe": "Earth-838",
+  "width": 1360,
+  "zones": [
+    {
+      "average_confidence": 0.4564,
+      "coordinates": [
+        116.61,
+        73.45
+      ],
+      "drone_id": "DRONE_01",
+      "people_detected": 4,
+      "priority_score": 3.76,
+      "risk_score": 0.94,
+      "universe": "Earth-838",
+      "zone_id": "A1"
+    },
+    {
+      "average_confidence": 0.5231,
+      "coordinates": [
+        281.06,
+        131.82
+      ],
+      "drone_id": "DRONE_01",
+      "people_detected": 4,
+      "priority_score": 2.88,
+      "risk_score": 0.72,
+      "universe": "Earth-838",
+      "zone_id": "A2"
+    },
+    {
+      "average_confidence": 0.7204,
+      "coordinates": [
+        99.78,
+        227.49
+      ],
+      "drone_id": "DRONE_01",
+      "people_detected": 1,
+      "priority_score": 0.18,
+      "risk_score": 0.18,
+      "universe": "Earth-838",
+      "zone_id": "B1"
+    },
+    {
+      "average_confidence": 0.607,
+      "coordinates": [
+        261.33,
+        392.94
+      ],
+      "drone_id": "DRONE_01",
+      "people_detected": 1,
+      "priority_score": 0.89,
+      "risk_score": 0.89,
+      "universe": "Earth-838",
+      "zone_id": "B2"
+    }
+  ]
+}
