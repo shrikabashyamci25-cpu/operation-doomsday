@@ -5,3 +5,7 @@ __pycache__/
 node_modules/
 .vscode/
 *.mp4
+
+aiml/output/
+*.joblib
+__pycache__/
