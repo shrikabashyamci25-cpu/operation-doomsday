@@ -76,5 +76,25 @@ def update():
         if latest:fuse()
         return jsonify(latest)
 
+@app.get('/displaced')
+def displaced():
+    """Round 3 Zero Hour: displaced population from cv/zero_hour.py (runs it if no output yet)."""
+    cv_dir=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'cv')
+    out=os.path.join(cv_dir,'outputs')
+    try:
+        if not os.path.isfile(os.path.join(out,'displaced_population.json')):
+            import importlib.util
+            spec=importlib.util.spec_from_file_location('cv_zero_hour',os.path.join(cv_dir,'zero_hour.py'))
+            mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+            mod.run_zero_hour(request.args.get('sanctuary','wakanda'))
+        data={}
+        for key,name in (('displaced','displaced_population.json'),('meta','displaced_meta.json'),('shelter_density','shelter_density.json')):
+            path=os.path.join(out,name)
+            data[key]=json.load(open(path,encoding='utf-8')) if os.path.isfile(path) else None
+        return jsonify(data)
+    except Exception as e:
+        app.logger.exception('Zero Hour CV failed')
+        return jsonify(error=f'{type(e).__name__}: {e}'),500
+
 if __name__=='__main__':
     app.run(host='127.0.0.1',port=5052)

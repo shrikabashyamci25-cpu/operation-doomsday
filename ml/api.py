@@ -2,6 +2,9 @@
 
 POST /predict   body (all optional): {"grid_w": 20, "grid_h": 15, "seed": 7}
              -> {"risk_map": {...}, "zone_details": {...}}
+POST /collapse  body (optional): {"sanctuary_id": "wakanda"}
+             -> {"risk_map": {...after collapse...}, "sanctuary_suitability": [...], "meta": {...}}
+                and writes ml/outputs/risk_map_after_collapse.json + sanctuary_suitability.json
 """
 
 from __future__ import annotations
@@ -34,6 +37,30 @@ def predict():
 
     risk_map, zone_details = predict_grid(grid_w, grid_h, seed)
     return jsonify({"risk_map": risk_map, "zone_details": zone_details})
+
+
+@app.post("/collapse")
+def collapse():
+    """Round 3 — Zero Hour: collapse a sanctuary and re-rate the remaining shelters."""
+    from sanctuary_collapse import predict_after_collapse
+
+    body = request.get_json(silent=True) or {}
+    if not isinstance(body, dict):
+        return jsonify({"error": "expected a JSON object"}), 400
+    sanctuary_id = body.get("sanctuary_id", "wakanda")
+    if not isinstance(sanctuary_id, str):
+        return jsonify({"error": "sanctuary_id must be a string"}), 400
+    try:
+        result = predict_after_collapse(sanctuary_id)
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:  # always JSON, never an HTML error page
+        return jsonify({"error": f"{type(e).__name__}: {e}"}), 500
+    return jsonify({
+        "risk_map": result["risk_map"],
+        "sanctuary_suitability": result["sanctuary_suitability"],
+        "meta": result["meta"],
+    })
 
 
 if __name__ == "__main__":

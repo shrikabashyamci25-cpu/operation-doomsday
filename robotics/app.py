@@ -6,7 +6,11 @@ See README_INTEGRATION.md for every endpoint and data format.
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
@@ -14,6 +18,9 @@ from werkzeug.exceptions import HTTPException
 
 from config import (
     CV_SURVIVORS_PATH,
+    CV_ZERO_HOUR_SCRIPT,
+    INTEGRATION_RUN_TIMEOUT_S,
+    ML_COLLAPSE_SCRIPT,
     DEMO_SEED,
     DEMO_TICK_MS,
     GRID_H,
@@ -24,10 +31,13 @@ from config import (
     SAMPLE_RISK_PATH,
     SAMPLE_SURVIVORS_PATH,
     STATIC_DIR,
+    UI_DIR,
+    ZERO_HOUR_PRIMARY_FIRST,
+    ZERO_HOUR_TICK,
 )
 from integrations import MLFeed, display_path, read_json, resolve_path
 from swarm import SwarmController
-from world import World
+from world import World, load_shelters
 
 # STATIC_DIR is absolute (built from BASE_DIR in config.py), so this works from any cwd.
 app = Flask(__name__, static_folder=STATIC_DIR)
@@ -52,12 +62,13 @@ def _unexpected_error(e: Exception):
 ml_feed = MLFeed(ML_API_URL or None, GRID_W, GRID_H)
 
 
-def make_sim(seed) -> SwarmController:
+def make_sim(seed, network: bool = False) -> SwarmController:
     return SwarmController(
         World.random(seed=seed),
         seed=seed,
         risk_provider=ml_feed.provider if ML_API_URL else None,
         risk_refresh_ticks=RISK_REFRESH_TICKS,
+        network=network,
     )
 
 
@@ -88,6 +99,14 @@ def _bad_request(msg: str, code: int = 400):
 @app.get("/")
 def index():
     return send_from_directory(STATIC_DIR, "viewer.html")
+
+
+@app.get("/ui")
+@app.get("/ui/")
+def multiverse_ui():
+    """Multiverse Command UI, self-contained replay build (ui/dist/offline.html).
+    For live runs start the full UI app: python ui/app.py -> http://127.0.0.1:5055"""
+    return send_from_directory(UI_DIR, "offline.html")
 
 
 @app.get("/state")
@@ -150,6 +169,7 @@ CRISES = {
     "wave": {"k"},
     "snap": set(),
     "custom": None,
+    "sanctuary_collapse": {"sanctuary_id", "adapt"},
 }
 
 
@@ -185,9 +205,92 @@ def crisis():
                 sim.crisis_snap()
             elif kind == "custom":
                 sim.crisis_custom(params)
+            elif kind == "sanctuary_collapse":
+                adapt = params.get("adapt", True)
+                if not isinstance(adapt, bool):
+                    raise ValueError("adapt must be true or false")
+                sim.crisis_sanctuary_collapse(str(params.get("sanctuary_id", "wakanda")), adapt=adapt)
         except (TypeError, ValueError) as e:
             return _bad_request(str(e))
         return _state()
+
+
+# ------------------------------------------------------- Round 3: Zero Hour
+def _run_module(label: str, script: str, args: list[str]) -> tuple[str, str]:
+    """Run a teammate's script in its own process. Returns a (log type, message) pair.
+
+    A separate process keeps their imports (sklearn, OpenCV) and any crash away from the
+    sim. On any failure the sim falls back to its own local data.
+    """
+    name = os.path.relpath(script, os.path.dirname(os.path.dirname(script))).replace("\\", "/")
+    if not os.path.isfile(script):
+        return "SAMPLE_DATA", f"📦 {label}: {name} not found — the sim will use local data"
+    try:
+        r = subprocess.run(
+            [sys.executable, script, *args], capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=INTEGRATION_RUN_TIMEOUT_S, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        )
+    except subprocess.TimeoutExpired:
+        return "ML_OFFLINE", f"{label}: {name} timed out after {INTEGRATION_RUN_TIMEOUT_S}s — using local data"
+    except OSError as e:
+        return "ML_OFFLINE", f"{label}: could not start {name} ({e}) — using local data"
+    for line in (r.stdout + r.stderr).splitlines():
+        app.logger.info("%s | %s", label, line)
+    if r.returncode != 0:
+        last = ((r.stderr or r.stdout).strip().splitlines() or ["no output"])[-1][:160]
+        return "ML_ERROR", f"{label}: {name} failed ({last}) — using local data"
+    return "INTEL", f"✓ {label}: {name} finished"
+
+
+@app.post("/zero_hour")
+def zero_hour():
+    """ZERO HOUR demo: run ML + CV for the collapse, reset to DEMO_SEED, fly
+    ZERO_HOUR_TICK ticks, then collapse the sanctuary."""
+    global sim
+    body = request.get_json(silent=True) or {}
+    if not isinstance(body, dict):
+        return _bad_request('expected JSON object {"sanctuary_id": "wakanda"}')
+    sanctuary_id = body.get("sanctuary_id", "wakanda")
+    known = [s["id"] for s in load_shelters()]
+    if sanctuary_id not in known:
+        return _bad_request(f"unknown sanctuary {sanctuary_id!r}; expected one of {known}")
+
+    # Outside the lock: the scripts take a few seconds and the viewer keeps polling meanwhile.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        ml = pool.submit(_run_module, "ML", ML_COLLAPSE_SCRIPT, ["--sanctuary", sanctuary_id])
+        cv = pool.submit(_run_module, "CV", CV_ZERO_HOUR_SCRIPT, ["--sanctuary", sanctuary_id])
+        integration_logs = [ml.result(), cv.result()]
+
+    with lock:
+        sim = make_sim(DEMO_SEED, network=not ZERO_HOUR_PRIMARY_FIRST)
+        sim.log("DEMO", "🎬 ZERO HOUR — Iron Legion deployed, Wakanda receiving survivors")
+        for kind, msg in integration_logs:
+            sim.log(kind, msg)
+        while sim.tick < ZERO_HOUR_TICK:
+            sim.step()
+        sim.crisis_sanctuary_collapse(sanctuary_id)
+        return _state()
+
+
+@app.get("/comparison")
+def comparison():
+    """BEFORE vs NO ADAPTATION vs ADAPTED, computed when the sanctuary collapsed."""
+    with lock:
+        if sim.comparison is None:
+            return jsonify({"comparison": None, "message": "No sanctuary has collapsed yet"})
+        return jsonify({"comparison": sim.comparison, "zero_hour": sim.zero_hour})
+
+
+@app.get("/resources")
+def resources():
+    """Supply allocation per shelter, unmet needs, and shelter occupancy."""
+    with lock:
+        alloc = sim.allocate_resources()
+        return jsonify({
+            "resources": alloc,
+            "unmet": sim.unmet_needs(alloc),
+            "shelters": sim.state()["shelters"],
+        })
 
 
 # ------------------------------------------------------- push data (JSON body)

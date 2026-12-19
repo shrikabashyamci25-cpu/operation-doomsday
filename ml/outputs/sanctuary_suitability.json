@@ -1,0 +1,67 @@
+[
+  {
+    "id": "kamartaj",
+    "name": "Kamar-Taj",
+    "suitability": "high",
+    "score": 0.918,
+    "confidence": 0.853,
+    "features": {
+      "capacity_remaining_ratio": 1.0,
+      "distance_to_collapse": 11.402,
+      "local_risk_score": 0.126,
+      "food_per_person": 2.5,
+      "energy_per_person": 2.5,
+      "medical_per_person": 1.25,
+      "path_risk": 0.188
+    }
+  },
+  {
+    "id": "asgard",
+    "name": "New Asgard",
+    "suitability": "high",
+    "score": 0.911,
+    "confidence": 0.839,
+    "features": {
+      "capacity_remaining_ratio": 1.0,
+      "distance_to_collapse": 19.0,
+      "local_risk_score": 0.085,
+      "food_per_person": 2.667,
+      "energy_per_person": 2.333,
+      "medical_per_person": 1.333,
+      "path_risk": 0.303
+    }
+  },
+  {
+    "id": "compound",
+    "name": "Avengers Compound",
+    "suitability": "unsuitable",
+    "score": 0.302,
+    "confidence": 0.668,
+    "features": {
+      "capacity_remaining_ratio": 1.0,
+      "distance_to_collapse": 11.402,
+      "local_risk_score": 0.287,
+      "food_per_person": 2.5,
+      "energy_per_person": 2.5,
+      "medical_per_person": 1.2,
+      "path_risk": 0.785
+    }
+  },
+  {
+    "id": "wakanda",
+    "name": "Wakanda",
+    "suitability": "unsuitable",
+    "score": 0.0,
+    "confidence": 1.0,
+    "reason": "collapsed",
+    "features": {
+      "capacity_remaining_ratio": 0.375,
+      "distance_to_collapse": 0.0,
+      "local_risk_score": 1.0,
+      "food_per_person": 3.0,
+      "energy_per_person": 2.5,
+      "medical_per_person": 1.5,
+      "path_risk": 0.0
+    }
+  }
+]

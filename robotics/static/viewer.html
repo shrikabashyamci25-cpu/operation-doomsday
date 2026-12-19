@@ -199,6 +199,57 @@
   .report-grid .stat .sub2 { font-size: 11px; color: var(--muted); margin-top: 2px; }
   .report-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 20px; }
 
+  /* ---- Round 3: Zero Hour ---- */
+  #log li.RELOCATE { color: #ffd27a; border-left-color: var(--orange); }
+  #log li.SUPPLY { color: #9fdcff; border-left-color: var(--cyan); }
+  #log li.UNSHELTERED, #log li.UNMET, #log li.CV_ERROR { color: var(--red); border-left-color: var(--red); }
+  #log li.DANGER { color: #fff; background: rgba(255, 42, 61, 0.12); border-left-color: var(--doom); }
+  .zh-btn {
+    color: #ffd6da; border-color: rgba(255, 42, 61, 0.6); background: rgba(40, 4, 10, 0.85);
+    font-weight: bold; letter-spacing: 2px;
+  }
+  .zh-btn:hover:not(:disabled) { border-color: var(--doom); box-shadow: 0 0 14px rgba(255, 42, 61, 0.55); }
+  .zh-btn.go { color: #fff; background: linear-gradient(180deg, #b3122a, #6d0716); border-color: #ff5a6c; }
+  .chip.neutral { color: var(--muted); }
+
+  .supply { background: var(--panel); border: 1px solid var(--border); }
+  .supply h2 {
+    margin: 0; padding: 10px 14px; font-size: 13px; letter-spacing: 3px; color: var(--cyan);
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  }
+  .supply h2 small { font-size: 10px; letter-spacing: 1px; color: var(--muted); text-align: right; }
+  .supply table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .supply th { color: var(--muted); font-size: 10px; letter-spacing: 2px; font-weight: normal; text-align: left; padding: 6px 10px; }
+  .supply td { padding: 6px 10px; border-top: 1px solid rgba(18, 50, 74, 0.6); vertical-align: middle; }
+  .supply td.name { white-space: nowrap; }
+  .supply tr.collapsed td { color: #ff8a96; background: rgba(255, 42, 61, 0.07); }
+  .meter { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  .meter .bar { flex: 0 0 52px; height: 6px; background: rgba(95, 130, 153, 0.25); position: relative; }
+  .meter .bar i { position: absolute; left: 0; top: 0; bottom: 0; }
+  .ok-c { background: #3fcf7f; } .warn-c { background: #e0a00f; } .bad-c { background: #e8344f; }
+  .supply .pool { padding: 6px 10px 8px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); }
+  .unmet { margin: 0; padding: 10px 14px; font-size: 12px; line-height: 1.6; border-top: 1px solid var(--border); }
+  .unmet.bad { border: 1px solid var(--red); background: rgba(255, 42, 61, 0.1); color: #ffd6da; }
+  .unmet.bad b { color: #fff; letter-spacing: 2px; }
+  .unmet.good { color: #7fe0aa; }
+
+  #compare {
+    position: fixed; inset: 0; z-index: 71; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(2, 5, 10, 0.72); backdrop-filter: blur(3px);
+  }
+  #compare.show { display: flex; }
+  .compare-card { width: 640px; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  table.cmp th { font-size: 10px; letter-spacing: 2px; color: var(--muted); font-weight: normal; padding: 10px 14px; text-align: right; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+  table.cmp td { padding: 9px 14px; border-top: 1px solid var(--border); text-align: right; }
+  table.cmp td.best { color: #4dff9a; font-weight: bold; }
+  table.cmp td.best::after { content: " ▲"; font-size: 9px; }
+  table.cmp td.worst { color: #ff6b7a; font-weight: bold; }
+  table.cmp td.worst::after { content: " ▼"; font-size: 9px; }
+  .cmp-note { margin: 0; padding: 10px 20px 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
+
   @media (prefers-reduced-motion: reduce) {
     canvas.shake, #flash.on, .badge.autonomous { animation: none; }
   }
@@ -207,6 +258,20 @@
 <body>
 <div id="flash"></div>
 <div id="banner"><small>DOOM PROTOCOL</small><span id="banner-text"></span></div>
+<div id="compare" role="dialog" aria-modal="true" aria-labelledby="compare-title">
+  <div class="report-card compare-card">
+    <h2 id="compare-title">BEFORE vs AFTER <small id="compare-sub"></small></h2>
+    <table class="cmp">
+      <thead><tr><th>Metric</th><th>Before</th><th>No adaptation</th><th>Adapted</th></tr></thead>
+      <tbody id="compare-body"></tbody>
+    </table>
+    <p class="cmp-note" id="compare-note"></p>
+    <div class="report-actions">
+      <button id="compare-report" hidden>Mission report</button>
+      <button id="compare-close">Close</button>
+    </div>
+  </div>
+</div>
 <div id="report" role="dialog" aria-modal="true" aria-labelledby="report-title">
   <div class="report-card" id="report-card">
     <h2 id="report-title">MISSION REPORT <small id="report-outcome"></small></h2>
@@ -221,6 +286,7 @@
 <header>
   <h1>IRON LEGION // RESCUE GRID</h1>
   <span class="sub">SWARM CONTROL · SANCTUARY: WAKANDA</span>
+  <a href="/ui" class="sub" style="margin-left:auto;color:var(--gold,#ffc83d);text-decoration:none;border:1px solid currentColor;padding:4px 10px">🌌 MULTIVERSE COMMAND ↗</a>
 </header>
 <main>
   <section class="stage">
@@ -241,7 +307,25 @@
       <button id="load-cv" title="Load survivors from the CV survivors file">📷 Load CV Survivors</button>
       <span class="chip" id="ml-chip" title="ML threat-map API">ML: …</span>
     </div>
+    <div class="controls">
+      <button id="zh-collapse" class="zh-btn" title="Collapse the primary sanctuary in the current mission">☢ ZERO HOUR: COLLAPSE WAKANDA</button>
+      <button id="zh-demo" class="zh-btn go" title="Runs ML + CV, flies 25 ticks on the shelter network, then Wakanda collapses">▶ RUN ZERO HOUR DEMO</button>
+      <button id="zh-compare" disabled>📊 BEFORE vs AFTER</button>
+    </div>
+    <div class="controls">
+      <span class="chip neutral" id="zh-ml">ML: suitability —</span>
+      <span class="chip neutral" id="zh-cv">CV: displaced count —</span>
+    </div>
     <div class="hint">Shift-click a cell to toggle collapse (simulated incursion).</div>
+    <section class="supply">
+      <h2>SUPPLY NETWORK <small id="supply-policy"></small></h2>
+      <table>
+        <thead><tr><th>SHELTER</th><th>OCCUPANCY</th><th>FOOD</th><th>ENERGY</th><th>MEDICAL</th></tr></thead>
+        <tbody id="supply-body"></tbody>
+      </table>
+      <div class="pool" id="supply-pool"></div>
+      <div class="unmet good" id="unmet"></div>
+    </section>
   </section>
 
   <div class="sidecol">
@@ -370,13 +454,18 @@ function setState(next, animate) {
   const crisis = fresh.filter((e) => e.type === "CRISIS").pop();
   const restore = fresh.filter((e) => e.type === "RESTORE").pop();
   const demoEvt = fresh.filter((e) => e.type === "DEMO").pop();
-  if (crisis) triggerCrisis(crisis.msg);
+  if (crisis && crisis.msg.includes("ZERO HOUR")) triggerZeroHour(next.zero_hour);
+  else if (crisis) triggerCrisis(crisis.msg);
   else if (restore) showBanner(restore.msg, true);
   else if (demoEvt) showBanner(demoEvt.msg, true);
 
   state = next;
   renderSidebar();
-  if (next.report && !reportShown) showReport(next.report);
+  renderSupply();
+  if (next.report && !reportShown) {
+    if (next.comparison) { reportShown = true; showCompare(); } // Zero Hour: the comparison is the headline
+    else showReport(next.report);
+  }
   if (!next.complete) reportShown = false;
 }
 
@@ -395,20 +484,28 @@ function restartAnim(el, cls) {
   el.classList.add(cls);
 }
 
-function showBanner(msg, calm = false) {
+function showBanner(msg, calm = false, heading = null, ms = 2500) {
   const b = $("banner");
   $("banner-text").textContent = msg;
-  b.querySelector("small").textContent = calm ? "F.R.I.D.A.Y." : "DOOM PROTOCOL";
+  b.querySelector("small").textContent = heading || (calm ? "F.R.I.D.A.Y." : "DOOM PROTOCOL");
   b.classList.toggle("calm", calm);
   b.classList.add("show");
   clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(() => b.classList.remove("show"), 2500);
+  bannerTimer = setTimeout(() => b.classList.remove("show"), ms);
 }
 
 function triggerCrisis(msg) {
   restartAnim($("flash"), "on");
   restartAnim(canvas, "shake");
   showBanner(msg);
+}
+
+function triggerZeroHour(zh) {
+  restartAnim($("flash"), "on");
+  restartAnim(canvas, "shake");
+  setTimeout(() => restartAnim($("flash"), "on"), 450); // second pulse
+  const what = zh && zh.primary === false ? `${zh.name.toUpperCase()} LOST` : "PRIMARY SANCTUARY LOST";
+  showBanner(`${what} — RELOCATING CIVILIANS`, false, "☢ ZERO HOUR", 4500);
 }
 
 // ---------------------------------------------------------------- drawing
@@ -454,8 +551,30 @@ function draw(now) {
     }
   }
 
-  // sanctuary
+  // relocation convoys (Zero Hour): flowing dashes along each group's route
+  if (state.zero_hour && state.zero_hour.relocations) {
+    ctx.save();
+    ctx.setLineDash([2, 6]);
+    ctx.lineDashOffset = -now / 60;
+    ctx.lineWidth = 2;
+    for (const r of state.zero_hour.relocations) {
+      ctx.strokeStyle = r.critical ? "rgba(255, 110, 125, 0.55)" : "rgba(255, 200, 61, 0.4)";
+      ctx.beginPath();
+      ctx.moveTo(cx(r.from[0]), cx(r.from[1]));
+      for (const [px, py] of r.path) ctx.lineTo(cx(px), cx(py));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // shelter network (capacity bars), then any ad-hoc sanctuary from a custom crisis
+  const shelterKeys = new Set();
+  for (const sh of state.shelters || []) {
+    shelterKeys.add(sh.x + "," + sh.y);
+    drawShelter(sh, pulse, now);
+  }
   for (const [sx, sy] of sanctuaries()) {
+    if (shelterKeys.has(sx + "," + sy)) continue;
     ctx.save();
     ctx.shadowColor = "#b46cff";
     ctx.shadowBlur = 14 + 8 * pulse;
@@ -531,7 +650,96 @@ function draw(now) {
       drawCargo(pos, carried.get(d.id) || []);
     }
   }
+  for (const sh of state.shelters || []) drawShelterBar(sh);
   drawSafeCounter(state.survivors.filter((s) => s.delivered).length);
+}
+
+function occColor(ratio) {
+  return ratio > 1 ? "#e8344f" : ratio >= 0.8 ? "#e0a00f" : "#3fcf7f";
+}
+
+function drawShelter(sh, pulse, now) {
+  const x0 = sh.x * CELL, y0 = sh.y * CELL, px = cx(sh.x), py = cx(sh.y);
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (sh.status === "collapsed") {
+    ctx.fillStyle = "#2a0208";
+    ctx.fillRect(x0 + 1, y0 + 1, CELL - 2, CELL - 2);
+    ctx.shadowColor = "#ff2a3d";
+    ctx.shadowBlur = 10 + 10 * pulse;
+    ctx.strokeStyle = "#ff2a3d";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x0 + 2, y0 + 2, CELL - 4, CELL - 4);
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); // cracks
+    ctx.moveTo(x0 + 4, y0 + 9); ctx.lineTo(x0 + 12, y0 + 14); ctx.lineTo(x0 + 10, y0 + 21); ctx.lineTo(x0 + 18, y0 + 28);
+    ctx.moveTo(x0 + 12, y0 + 14); ctx.lineTo(x0 + 22, y0 + 10); ctx.lineTo(x0 + 28, y0 + 4);
+    ctx.moveTo(x0 + 22, y0 + 10); ctx.lineTo(x0 + 26, y0 + 20); ctx.lineTo(x0 + 30, y0 + 23);
+    ctx.stroke();
+    ctx.fillStyle = "#ffd6da";
+    ctx.font = "bold 15px Consolas, monospace";
+    ctx.fillText("☢", px, py + 1);
+    tag("☢ COLLAPSED", px, sh.y > 0 ? y0 - 8 : y0 + CELL + 8, "#ff2a3d", "#ffd6da");
+    ctx.restore();
+    return;
+  }
+  const live = sh.in_use;
+  ctx.globalAlpha = live ? 1 : 0.45;
+  ctx.shadowColor = "#b46cff";
+  ctx.shadowBlur = live ? 14 + 8 * pulse : 0;
+  ctx.fillStyle = "rgba(180, 108, 255, 0.35)";
+  ctx.fillRect(x0 + 2, y0 + 2, CELL - 4, CELL - 4);
+  ctx.strokeStyle = "#b46cff";
+  ctx.lineWidth = 2;
+  if (!live) ctx.setLineDash([3, 3]);
+  ctx.strokeRect(x0 + 2, y0 + 2, CELL - 4, CELL - 4);
+  ctx.setLineDash([]);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#e9d6ff";
+  ctx.font = "bold 18px Consolas, monospace";
+  ctx.fillText(sh.id[0].toUpperCase(), px, py + 1);
+  ctx.restore();
+}
+
+function drawShelterBar(sh) {
+  // Occupancy bar + count, below the cell (above it on the bottom row). Drawn last so
+  // drones and survivors never cover it.
+  if (sh.status === "collapsed") return;
+  const live = sh.in_use, px = cx(sh.x), y0 = sh.y * CELL;
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const ratio = sh.capacity ? sh.occupants / sh.capacity : 0;
+  const bw = 44, bh = 5;
+  const bx = Math.max(2, Math.min(canvas.width - bw - 2, px - bw / 2));
+  const by = sh.y + 1 < H ? y0 + CELL + 2 : y0 - bh - 14;
+  ctx.globalAlpha = live ? 1 : 0.6;
+  ctx.fillStyle = "rgba(5, 9, 15, 0.85)";
+  ctx.fillRect(bx - 2, by - 1, bw + 4, bh + 13);
+  ctx.fillStyle = "rgba(95, 130, 153, 0.35)";
+  ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = occColor(ratio);
+  ctx.fillRect(bx, by, bw * Math.min(1, ratio), bh);
+  ctx.font = "9px Consolas, monospace";
+  ctx.fillStyle = "#cfe8f5";
+  ctx.fillText(`${sh.occupants}/${sh.capacity}${ratio > 1 ? " !" : ""}`, bx + bw / 2, by + bh + 6);
+  ctx.restore();
+}
+
+function tag(text, x, y, border, color) {
+  ctx.font = "bold 10px Consolas, monospace";
+  const w = ctx.measureText(text).width + 10;
+  const left = Math.max(2, Math.min(canvas.width - w - 2, x - w / 2));
+  ctx.fillStyle = "rgba(30, 2, 8, 0.9)";
+  ctx.fillRect(left, y - 8, w, 16);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(left + 0.5, y - 7.5, w - 1, 15);
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.fillText(text, left + w / 2, y + 1);
 }
 
 function drawCargo([x, y], aboard) {
@@ -557,13 +765,16 @@ function drawSafeCounter(n) {
   const list = sanctuaries();
   const [sx, sy] = list[0];
   const wakanda = list.some(([x, y]) => x === 19 && y === 7);
-  const text = `🛡 ${wakanda ? "SAFE IN WAKANDA" : "SAFE ZONES"}: ${n}`;
+  const label = state.network ? "DELIVERED TO SHELTERS" : wakanda ? "SAFE IN WAKANDA" : "SAFE ZONES";
+  const text = `🛡 ${label}: ${n}`;
   ctx.font = "bold 11px Consolas, monospace";
   ctx.textAlign = "right";
   ctx.textBaseline = "middle";
   const w = ctx.measureText(text).width + 12;
-  const right = Math.min(canvas.width - 3, Math.max(w + 3, cx(sx) + w / 2));
-  const y = sy + 1 < H ? (sy + 1) * CELL + 12 : sy * CELL - 12;
+  let right = Math.min(canvas.width - 3, Math.max(w + 3, cx(sx) + w / 2));
+  let y = sy + 1 < H ? (sy + 1) * CELL + 12 : sy * CELL - 12;
+  if ((state.shelters || []).length) { right = canvas.width - 3; y = canvas.height - 12; } // clear of the shelter bars
+
   ctx.fillStyle = "rgba(20, 8, 36, 0.85)";
   ctx.fillRect(right - w, y - 9, w, 18);
   ctx.strokeStyle = "rgba(180, 108, 255, 0.8)";
@@ -815,6 +1026,198 @@ function hideReport() {
 $("report-close").onclick = hideReport;
 $("report-again").onclick = runDemo;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideReport(); });
+
+// ---------------------------------------------------------------- Round 3: Zero Hour
+const METRICS = [
+  ["safely_sheltered", "Safely sheltered", "people"],
+  ["people_in_danger", "People in danger", "people"],
+  ["overcrowding_pct", "Overcrowding", "%"],
+  ["avg_route_len", "Avg route length", "cells"],
+  ["critical_medical_coverage_pct", "Critical medical coverage", "%"],
+  ["unmet_people", "Unmet people", "people"],
+  ["unmet_resources", "Unmet supplies", "units"],
+];
+const RES = ["food", "energy", "medical"];
+
+function covClass(pct) { return pct >= 99.95 ? "ok-c" : pct >= 50 ? "warn-c" : "bad-c"; }
+
+function meter(pct, label) {
+  const wrap = document.createElement("div");
+  wrap.className = "meter";
+  const bar = document.createElement("span");
+  bar.className = "bar";
+  const fill = document.createElement("i");
+  fill.className = covClass(pct);
+  fill.style.width = Math.max(0, Math.min(100, pct)) + "%";
+  bar.append(fill);
+  const t = document.createElement("span");
+  t.textContent = label;
+  wrap.append(bar, t);
+  return wrap;
+}
+
+function renderSupply() {
+  const res = state.resources, body = $("supply-body");
+  if (!res || !state.shelters) return;
+  const pooled = res.policy === "pooled";
+  $("supply-policy").textContent = pooled
+    ? `POOLED + ${Math.round(100 * (res.salvage_rate || 0))}% SALVAGE · MEDICAL → CRITICAL FIRST · FAIR SHARE ≥ 50%`
+    : "LOCAL STOCKS (ORIGINAL PLAN)";
+  body.replaceChildren();
+  for (const sh of state.shelters) {
+    const tr = document.createElement("tr");
+    const name = document.createElement("td");
+    name.className = "name";
+    name.textContent = sh.name + (sh.in_use ? "" : sh.status === "collapsed" ? "" : " (standby)");
+    tr.append(name);
+    if (sh.status === "collapsed") {
+      tr.className = "collapsed";
+      const td = document.createElement("td");
+      td.colSpan = 4;
+      td.textContent = pooled ? `☢ COLLAPSED — supplies lost, ${Math.round(100 * (res.salvage_rate || 0))}% salvaged into the pool` : "☢ COLLAPSED";
+      tr.append(td);
+      body.append(tr);
+      continue;
+    }
+    const ratio = sh.capacity ? sh.occupants / sh.capacity : 0;
+    const occ = document.createElement("td");
+    const m = meter(Math.min(100, 100 * ratio), `${sh.occupants}/${sh.capacity}`);
+    m.querySelector("i").className = ratio > 1 ? "bad-c" : ratio >= 0.8 ? "warn-c" : "ok-c";
+    occ.append(m);
+    tr.append(occ);
+    const row = res.shelters[sh.id];
+    for (const r of RES) {
+      const td = document.createElement("td");
+      if (row) {
+        const pct = row.coverage[r];
+        td.append(meter(pct, `${Math.round(pct)}%`));
+        td.title = `${r}: ${row.allocated[r]} of ${row.demand[r]} needed (stock ${row.stock[r]})`;
+      }
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  const pool = res.pool, reserve = res.reserve;
+  $("supply-pool").textContent = (pooled ? "Pool" : "Stocks") +
+    `: food ${pool.food} · energy ${pool.energy} · medical ${pool.medical}` +
+    `   |   unallocated reserve: food ${reserve.food} · energy ${reserve.energy} · medical ${reserve.medical}`;
+  renderUnmet();
+  renderZeroHourChips();
+  $("zh-compare").disabled = !state.comparison;
+  const wak = state.shelters.find((s) => s.id === "wakanda");
+  $("zh-collapse").disabled = !wak || wak.status === "collapsed";
+}
+
+function renderUnmet() {
+  const u = state.unmet, box = $("unmet");
+  box.replaceChildren();
+  if (!u) return;
+  if (!u.any) {
+    box.className = "unmet good";
+    box.textContent = state.zero_hour
+      ? "✓ No unmet needs — every displaced civilian has a place and full supplies"
+      : "✓ No unmet needs";
+    return;
+  }
+  box.className = "unmet bad";
+  const title = document.createElement("b");
+  title.textContent = "⚠ UNMET NEEDS";
+  box.append(title);
+  const lines = [];
+  if (u.unsheltered_people) lines.push(`${u.unsheltered_people} people UNSHELTERED (${u.unsheltered_critical} critical) — need food ${u.unsheltered_needs.food}, energy ${u.unsheltered_needs.energy}, medical ${u.unsheltered_needs.medical}`);
+  if (u.in_danger) lines.push(`${u.in_danger} people delivered into the collapse zone`);
+  if (u.overcrowded.length) lines.push(`Overcrowded: ${u.overcrowded.join(", ")}`);
+  const names = Object.fromEntries((state.shelters || []).map((s) => [s.id, s.name]));
+  for (const [sid, gap] of Object.entries(u.shortfall)) {
+    lines.push(`${names[sid] || sid} short: ` + Object.entries(gap).map(([r, v]) => `${r} −${v}`).join(", "));
+  }
+  for (const l of lines) {
+    const div = document.createElement("div");
+    div.textContent = "• " + l;
+    box.append(div);
+  }
+}
+
+function setChip(el, text, cls) {
+  el.textContent = text;
+  el.className = "chip " + cls;
+}
+
+function renderZeroHourChips() {
+  const zh = state.zero_hour;
+  if (!zh) {
+    setChip($("zh-ml"), "ML: suitability —", "neutral");
+    setChip($("zh-cv"), "CV: displaced count —", "neutral");
+    return;
+  }
+  const src = zh.sources;
+  setChip($("zh-ml"), src.ml_suitability ? "ML: suitability ✓" : "ML: suitability ✗ (route length)", src.ml_suitability ? "online" : "offline");
+  setChip($("zh-cv"), src.cv_displaced !== null ? `CV: displaced count ${src.cv_displaced} ✓` : "CV: displaced — local estimate", src.cv_displaced !== null ? "online" : "offline");
+}
+
+function fmt(v, unit) { return unit === "%" ? `${v}%` : `${v}`; }
+
+function showCompare() {
+  const c = state && state.comparison;
+  if (!c) return;
+  $("compare-sub").textContent = `${c.sanctuary.toUpperCase()} · T${String(c.tick).padStart(3, "0")}`;
+  const body = $("compare-body");
+  body.replaceChildren();
+  const cols = ["before", "no_adaptation", "adapted"];
+  for (const [key, label, unit] of METRICS) {
+    const vals = cols.map((k) => c[k][key]);
+    const better = c.better[key];
+    const best = better === "high" ? Math.max(...vals) : Math.min(...vals);
+    const worst = better === "high" ? Math.min(...vals) : Math.max(...vals);
+    const tr = document.createElement("tr");
+    const th = document.createElement("td");
+    th.textContent = `${label} (${unit})`;
+    tr.append(th);
+    for (const v of vals) {
+      const td = document.createElement("td");
+      td.textContent = fmt(v, unit);
+      if (best !== worst) td.className = v === best ? "best" : v === worst ? "worst" : "";
+      tr.append(td);
+    }
+    body.append(tr);
+  }
+  $("compare-note").textContent =
+    `Same ${c.adapted.people_total} people in every column: Wakanda's residents, survivors already delivered, ` +
+    "survivors aboard drones and survivors still in the field. Projected at the moment of collapse. " +
+    "Before = original plan with Wakanda standing. No adaptation = drones keep their routes, residents crowd the nearest shelter, " +
+    "supplies stay local. Adapted = capacity-limited relocation, re-routed drones, pooled supplies. ▲ best ▼ worst.";
+  $("compare-report").hidden = !(state.report);
+  $("compare").classList.add("show");
+  $("compare-close").focus();
+}
+
+function hideCompare() { $("compare").classList.remove("show"); }
+
+$("compare-close").onclick = hideCompare;
+$("compare-report").onclick = () => { hideCompare(); if (state.report) showReport(state.report); };
+$("zh-compare").onclick = showCompare;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideCompare(); });
+
+$("zh-collapse").onclick = () =>
+  apply(api("/crisis", "POST", { type: "sanctuary_collapse", params: { sanctuary_id: "wakanda" } }), { pauseOnError: false });
+
+async function runZeroHour() {
+  pause();
+  hideReport();
+  hideCompare();
+  const btn = $("zh-demo");
+  btn.disabled = true;
+  setStatus("ZERO HOUR — running ML + CV, flying 25 ticks…");
+  anim.clear();
+  lastEventId = null;
+  const st = await apply(api("/zero_hour", "POST", { sanctuary_id: "wakanda" }), { animate: false });
+  btn.disabled = false;
+  if (!st) return;
+  if (st.zero_hour) triggerZeroHour(st.zero_hour);
+  stepMs = (st.demo && st.demo.tick_ms) || 250;
+  setTimeout(start, 1200); // let the banner land first
+}
+$("zh-demo").onclick = runZeroHour;
 
 // ---------------------------------------------------------------- integrations
 let mlOnline = null;

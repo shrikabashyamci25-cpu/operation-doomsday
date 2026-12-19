@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import copy
 import json
+import os
 import random as _random
+from functools import lru_cache
 from typing import Iterable, Optional
 
 from config import (
@@ -13,6 +16,7 @@ from config import (
     NUM_DRONES,
     NUM_SURVIVORS,
     RISK_LEVELS,
+    SANCTUARIES_PATH,
     SANCTUARY,
     UNSTABLE_RATIO,
 )
@@ -21,6 +25,51 @@ from models import Drone, Survivor, Zone
 # Survivor triage levels: minor, moderate, injured, critical.
 SURVIVOR_PRIORITIES = (0.5, 1.0, 2.0, 3.0)
 SURVIVOR_PRIORITY_WEIGHTS = (0.3, 0.3, 0.25, 0.15)
+
+
+# Built-in copy of shared/sanctuaries.json, used when that file is missing.
+DEFAULT_SHELTERS = [
+    {"id": "wakanda", "name": "Wakanda", "x": 19, "y": 7, "primary": True, "capacity": 40, "occupants": 25,
+     "food": 120, "energy": 100, "medical": 60, "status": "active"},
+    {"id": "asgard", "name": "New Asgard", "x": 0, "y": 7, "capacity": 15, "occupants": 0,
+     "food": 40, "energy": 35, "medical": 20, "status": "active"},
+    {"id": "kamartaj", "name": "Kamar-Taj", "x": 10, "y": 0, "capacity": 12, "occupants": 0,
+     "food": 30, "energy": 30, "medical": 15, "status": "active"},
+    {"id": "compound", "name": "Avengers Compound", "x": 10, "y": 14, "capacity": 10, "occupants": 0,
+     "food": 25, "energy": 25, "medical": 12, "status": "active"},
+]
+SHELTER_KEYS = ("id", "name", "x", "y", "capacity", "occupants", "food", "energy", "medical")
+
+
+@lru_cache(maxsize=4)
+def _read_shelters(path: str, mtime: float) -> tuple:
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, list) or not data:
+        raise ValueError(f"{path} must be a non-empty JSON list of sanctuaries")
+    for i, s in enumerate(data):
+        missing = [k for k in SHELTER_KEYS if k not in s]
+        if missing:
+            raise ValueError(f"{path}: sanctuary {i} is missing {missing}")
+    return tuple(data)
+
+
+def load_shelters(path: str = SANCTUARIES_PATH) -> list[dict]:
+    """The shelter network from shared/sanctuaries.json (a fresh, mutable copy).
+
+    Falls back to DEFAULT_SHELTERS if the file is missing. The primary shelter comes first.
+    """
+    if os.path.isfile(path):
+        data = _read_shelters(path, os.path.getmtime(path))
+    else:
+        data = DEFAULT_SHELTERS
+    shelters = copy.deepcopy(list(data))
+    for s in shelters:
+        s.setdefault("primary", False)
+        s.setdefault("status", "active")
+        s["x"], s["y"] = int(s["x"]), int(s["y"])
+    shelters.sort(key=lambda s: not s["primary"])
+    return shelters
 
 
 class World:
@@ -35,6 +84,8 @@ class World:
         self.survivors: list[Survivor] = []
         self.drones: list[Drone] = []
         self.events: list[dict] = []
+        # Shelter network (Round 3): capacity, occupants and supplies of every sanctuary.
+        self.shelters: list[dict] = [s for s in load_shelters() if self.in_bounds(s["x"], s["y"])]
 
     # ------------------------------------------------------------------ helpers
     def in_bounds(self, x: int, y: int) -> bool:
@@ -139,6 +190,7 @@ class World:
             "survivors": [s.to_dict() for s in self.survivors],
             "drones": [d.to_dict() for d in self.drones],
             "events": list(self.events),
+            "shelters": [dict(s) for s in self.shelters],
         }
 
     def to_json(self, **kwargs) -> str:

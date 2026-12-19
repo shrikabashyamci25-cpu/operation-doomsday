@@ -40,6 +40,33 @@ CV_SURVIVORS_PATH = _path_setting("CV_SURVIVORS_PATH", _os.path.join(ROOT_DIR, "
 SAMPLE_RISK_PATH = _os.path.join(BASE_DIR, "sample_data", "risk_map.json")
 SAMPLE_SURVIVORS_PATH = _os.path.join(BASE_DIR, "sample_data", "survivors.json")
 STATIC_DIR = _os.path.join(BASE_DIR, "static")
+UI_DIR = _os.path.join(ROOT_DIR, "ui", "dist")  # Multiverse Command UI (full app: python ui/app.py)
+
+# ---------------------------------------------------------------- Round 3: Zero Hour
+# Shared shelter network used by ml/, cv/ and robotics/ (falls back to a built-in copy).
+SANCTUARIES_PATH = _path_setting("SANCTUARIES_PATH", _os.path.join(ROOT_DIR, "shared", "sanctuaries.json"))
+# ML: post-collapse threat map + shelter suitability (ml/sanctuary_collapse.py)
+ML_COLLAPSE_RISK_PATH = _os.path.join(ROOT_DIR, "ml", "outputs", "risk_map_after_collapse.json")
+ML_COLLAPSE_META_PATH = _os.path.join(ROOT_DIR, "ml", "outputs", "collapse_meta.json")
+ML_SUITABILITY_PATH = _os.path.join(ROOT_DIR, "ml", "outputs", "sanctuary_suitability.json")
+ML_COLLAPSE_SCRIPT = _os.path.join(ROOT_DIR, "ml", "sanctuary_collapse.py")
+# CV: displaced population at the collapse edge (cv/zero_hour.py)
+CV_DISPLACED_PATH = _os.path.join(ROOT_DIR, "cv", "outputs", "displaced_population.json")
+CV_DISPLACED_META_PATH = _os.path.join(ROOT_DIR, "cv", "outputs", "displaced_meta.json")
+CV_ZERO_HOUR_SCRIPT = _os.path.join(ROOT_DIR, "cv", "zero_hour.py")
+
+ZERO_HOUR_TICK = 25            # /zero_hour runs this many ticks before the collapse
+# True: the ORIGINAL plan sends every rescue to the primary sanctuary (Wakanda) and the
+# other shelters stand by; they become delivery points when it collapses.
+# False: drones use every active shelter from the start (nearest with free capacity).
+ZERO_HOUR_PRIMARY_FIRST = True
+COLLAPSE_RADIUS = 2            # cells within this distance of the sanctuary collapse
+COLLAPSE_SHOCKWAVE = 2         # the next 2 cells out become at least unstable
+SALVAGE_RATE = 0.30            # share of the collapsed sanctuary's supplies recovered
+FAIR_FLOOR = 0.50              # food/energy: everyone gets at least 50% before anyone gets more
+CRITICAL_NEEDS_PRIORITY = 2.0  # priority >= this needs medical supplies (2 units)
+CRITICAL_SHARE = 0.20          # share of displaced groups that are critical (local fallback)
+INTEGRATION_RUN_TIMEOUT_S = 90  # /zero_hour: max time for each of the ML and CV scripts
 
 ML_API_URL = _os.environ.get("ML_API_URL", "http://127.0.0.1:5001/predict")  # "" disables
 CV_API_URL = _os.environ.get("CV_API_URL") or None  # reserved: no live CV feed yet

@@ -6,21 +6,48 @@ new survivor waves, and the Snap).
 
 from __future__ import annotations
 
+import json
+import math
+import os
 import random
 from collections import deque
 from typing import Callable, Optional
 
-import json
-
 from config import (
+    COLLAPSE_RADIUS,
+    COLLAPSE_SHOCKWAVE,
+    CRITICAL_SHARE,
+    CV_DISPLACED_META_PATH,
+    CV_DISPLACED_PATH,
+    DEMO_SEED,
     DRONE_SPEED,
+    ML_COLLAPSE_META_PATH,
+    ML_COLLAPSE_RISK_PATH,
+    ML_SUITABILITY_PATH,
     PROTECT_SANCTUARY,
+    SALVAGE_RATE,
     SAMPLE_RISK_PATH,
     SAMPLE_SURVIVORS_PATH,
     SANCTUARY,
+    ZERO_HOUR_PRIMARY_FIRST,
+    ZERO_HOUR_TICK,
 )
 from models import Drone, Survivor
 from pathfinding import NAIVE_COST, RISK_COST, astar, cell_cost, path_is_blocked
+from relocation import (
+    METRIC_BETTER,
+    RESOURCES,
+    SUITABILITY_RANK,
+    allocate,
+    collapse_cells,
+    critical_count,
+    demand_of,
+    evaluate,
+    group,
+    headcount,
+    nearest_shelter,
+    relocate,
+)
 from world import World
 
 # strategy -> (step-cost table, how drones choose survivors)
@@ -51,6 +78,15 @@ def _short(drone: Drone) -> str:
     return drone.name.split()[-1]
 
 
+def _read_json(path: str):
+    """Parsed JSON file, or None if it's missing or unreadable (teammate output is optional)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
 class SwarmController:
     def __init__(
         self,
@@ -59,9 +95,13 @@ class SwarmController:
         strategy: str = "risk_aware",
         risk_provider: Optional[Callable[[], dict]] = None,
         risk_refresh_ticks: int = 0,
+        network: bool = False,
     ) -> None:
         """risk_provider: optional callable returning a fresh {"x,y": risk} map (or raising
         if unavailable). If given with risk_refresh_ticks > 0, step() calls it every N ticks.
+
+        network: deliver to every active shelter in shared/sanctuaries.json (nearest one with
+        free capacity). Off by default: drones use Wakanda only, as before Round 3.
         """
         if strategy not in STRATEGIES:
             raise ValueError(f"unknown strategy {strategy!r}; expected one of {sorted(STRATEGIES)}")
@@ -86,6 +126,29 @@ class SwarmController:
         self.capacity: int = 1  # survivors per trip before heading home (see README)
         self._home: dict[int, Cell] = {}          # drone id -> sanctuary it's returning to
         self._move_budget: dict[int, float] = {}  # fractional movement carried between ticks
+
+        # Shelter network (Round 3). Shelter dicts are shared with world.shelters.
+        self.shelters: dict[str, dict] = {s["id"]: s for s in world.shelters}
+        self._residents: dict[str, list[dict]] = {
+            sid: ([group("resident", 1.0, s["occupants"], s["x"], s["y"])] if s["occupants"] else [])
+            for sid, s in self.shelters.items()
+        }
+        self.network = False
+        self.unsheltered: list[dict] = []   # people with no shelter place (capacity exhausted)
+        self.in_danger: list[dict] = []     # people delivered into a collapsed sanctuary (no adaptation)
+        self.zero_hour: Optional[dict] = None
+        self.comparison: Optional[dict] = None
+        self._locked: dict[Cell, str] = {}  # cells a collapse fixed; external maps can't clear them
+        self._census_done = False
+        self._census_source: Optional[str] = None
+        self._census_count = 0
+        self._census_rng = random.Random(None if seed is None else f"census-{seed}")
+        self._drone_distance: dict[int, int] = {}
+        self._pickup_distance: dict[int, int] = {}  # survivor id -> drone distance at pickup
+        self._trips: list[int] = []                 # cells flown pickup -> delivery, after the census
+        self._track_trips = False
+        if network:
+            self.enable_network(announce=False)
 
         # Scripted demo: tick -> action, run at the start of that tick.
         self.script: dict[int, Callable[[], None]] = {}
@@ -128,17 +191,35 @@ class SwarmController:
     def _is_sanctuary(self, cell) -> bool:
         return tuple(cell) in self.sanctuaries
 
-    def _best_home(self, pos: Cell) -> tuple[Optional[Cell], list[Cell]]:
-        """Nearest reachable sanctuary by route cost: (sanctuary, path) or (None, [])."""
-        if self._is_sanctuary(pos):
+    def _best_home(self, pos: Cell, drone: Optional[Drone] = None) -> tuple[Optional[Cell], list[Cell]]:
+        """Nearest reachable sanctuary by route cost: (sanctuary, path) or (None, []).
+
+        Prefers shelters with free capacity for the drone's cargo. If every reachable
+        shelter is full it still returns the nearest; the people then wait outside.
+        """
+        need = len(self._cargo.get(drone.id, [])) if drone else 0
+
+        def has_room(home: Cell) -> bool:
+            sh = self._shelter_at(home)
+            return sh is None or need == 0 or self._free(sh, drone.id if drone else None) >= need
+
+        if self._is_sanctuary(pos) and has_room(pos):
             return pos, []
-        best: tuple[float, Optional[Cell], list[Cell]] = (float("inf"), None, [])
+        best_room: tuple[float, Optional[Cell], list[Cell]] = (float("inf"), None, [])
+        best_any = best_room
         for home in self.sanctuaries:
+            if home == pos:
+                continue  # here already, but full
             path = self._path(pos, home)
             if path:
                 cost = self._route_cost(path, home)
-                if cost < best[0]:
-                    best = (cost, home, path)
+                if cost < best_any[0]:
+                    best_any = (cost, home, path)
+                if cost < best_room[0] and has_room(home):
+                    best_room = (cost, home, path)
+        best = best_room if best_room[1] is not None else best_any
+        if best[1] is None and self._is_sanctuary(pos):
+            return pos, []
         return best[1], best[2]
 
     def _send_home(self, drone: Drone, reason: str = "") -> bool:
@@ -147,7 +228,7 @@ class SwarmController:
         drone.status = "returning"
         drone.target_survivor = None
         self._explore_goal.pop(drone.id, None)
-        home, path = self._best_home((drone.x, drone.y))
+        home, path = self._best_home((drone.x, drone.y), drone)
         if home is None:
             self._home.pop(drone.id, None)
             drone.path = []
@@ -345,6 +426,9 @@ class SwarmController:
         if PROTECT_SANCTUARY:
             keys = {f"{x},{y}" for x, y in self.sanctuaries}
             risk_map = {k: v for k, v in risk_map.items() if str(k).replace(" ", "") not in keys}
+        if self._locked:  # a collapsed sanctuary stays collapsed, whatever an older map says
+            locked = {f"{x},{y}" for x, y in self._locked}
+            risk_map = {k: v for k, v in risk_map.items() if str(k).replace(" ", "") not in locked}
         changed = self.world.load_risk_map(risk_map)
         if changed:
             self._reroute_all("threat map updated")
@@ -547,7 +631,7 @@ class SwarmController:
         exploring = self._is_exploring(drone)
         if drone.status == "returning":
             # Re-pick the nearest reachable sanctuary, not just the old one.
-            home, new_path = self._best_home(pos)
+            home, new_path = self._best_home(pos, drone)
             if home is not None:
                 self._home[drone.id] = goal = home
             moved = False
@@ -589,6 +673,7 @@ class SwarmController:
             drone.x, drone.y = drone.path.pop(0)
             moved += 1
             self._counters["distance"] += 1
+            self._drone_distance[drone.id] = self._drone_distance.get(drone.id, 0) + 1
             if self.world.zone(drone.x, drone.y).risk == "unstable":
                 self._counters["risk_exposure"] += 1
             if self._goal_of(drone) == (drone.x, drone.y):
@@ -608,6 +693,7 @@ class SwarmController:
                 s.rescued = True
                 s.assigned_drone = drone.id
                 self.rescue_ticks[s.id] = self.tick
+                self._pickup_distance[s.id] = self._drone_distance.get(drone.id, 0)
                 drone.carrying += 1
                 self._cargo.setdefault(drone.id, []).append(s.id)
                 drone.target_survivor = None
@@ -615,20 +701,58 @@ class SwarmController:
                 if drone.carrying < self.capacity and self._chain_next_target(drone):
                     return
                 self._send_home(drone)
-        elif drone.status == "returning" and self._is_sanctuary(pos):
+        elif drone.status == "returning" and self._is_sanctuary(pos) and self._can_drop_here(drone, pos):
             delivered = []
             for sid in self._cargo.get(drone.id, []):
                 s = self._survivor(sid)
                 if s:
                     s.delivered = True
-                    delivered.append(s.id)
+                    delivered.append(s)
             drone.carrying = 0
             self._cargo[drone.id] = []
             self._set_idle(drone)
             if delivered:
-                ids = ", ".join(f"#{i}" for i in delivered)
-                where = "Wakanda" if pos == SANCTUARY else f"safe zone ({pos[0]},{pos[1]})"
+                ids = ", ".join(f"#{s.id}" for s in delivered)
+                shelter = self._shelter_at(pos)
+                if shelter is not None:
+                    where = shelter["name"]
+                else:
+                    where = "Wakanda" if pos == SANCTUARY else f"safe zone ({pos[0]},{pos[1]})"
                 self.log("DELIVERED", f"{_short(drone)} delivered survivor {ids} to {where}")
+                self._admit(delivered, shelter, drone)
+
+    def _can_drop_here(self, drone: Drone, pos: Cell) -> bool:
+        """Deliver at the chosen shelter, or at one we fly over if everyone aboard fits.
+        (Routes can cross another shelter's cell on the way.)"""
+        if pos == self._home.get(drone.id):
+            return True
+        sh = self._shelter_at(pos)
+        if sh is None:
+            return True  # ad-hoc sanctuary with no capacity limit
+        # Places promised to other incoming drones are not ours to take.
+        return sh["status"] != "collapsed" and self._free(sh, drone.id) >= len(self._cargo.get(drone.id, []))
+
+    def _admit(self, survivors: list[Survivor], shelter: Optional[dict], drone: Drone) -> None:
+        """Give delivered survivors a place in the shelter, if it has room and still stands."""
+        for s in survivors:
+            flown = self._drone_distance.get(drone.id, 0)
+            trip = flown - self._pickup_distance.pop(s.id, flown)
+            if self._track_trips:
+                self._trips.append(trip)
+            if shelter is None:
+                continue  # an ad-hoc sanctuary (custom crisis): no capacity limit
+            g = group("survivor", s.priority, 1, shelter["x"], shelter["y"], survivor_id=s.id)
+            if shelter["status"] == "collapsed":
+                s.shelter = shelter["id"]
+                self.in_danger.append(g)
+                self.log("DANGER", f"☢ Survivor #{s.id} delivered into the collapsed {shelter['name']} zone")
+            elif shelter["occupants"] < shelter["capacity"]:
+                s.shelter = shelter["id"]
+                self._house(shelter["id"], g)
+            else:
+                s.shelter = None
+                self.unsheltered.append(g)
+                self.log("UNSHELTERED", f"⚠ {shelter['name']} is full — survivor #{s.id} waiting outside (UNSHELTERED)")
 
     # --------------------------------------------------------------- crises
     def _destroy(self, drone: Drone) -> list[Survivor]:
@@ -984,6 +1108,517 @@ class SwarmController:
         self._world_disrupted()
         return applied
 
+    # ------------------------------------------------------------ shelter network
+    def _shelter_at(self, cell) -> Optional[dict]:
+        cell = tuple(cell)
+        return next((s for s in self.shelters.values() if (s["x"], s["y"]) == cell), None)
+
+    def _active_shelters(self) -> list[dict]:
+        return [s for s in self.shelters.values() if s["status"] != "collapsed"]
+
+    def _reserved(self, shelter: dict, exclude_drone: Optional[int] = None) -> int:
+        """Places promised to survivors already aboard drones heading to this shelter."""
+        cell = (shelter["x"], shelter["y"])
+        return sum(len(self._cargo.get(d.id, [])) for d in self._active_drones()
+                   if d.id != exclude_drone and d.status == "returning" and self._home.get(d.id) == cell)
+
+    def _free(self, shelter: dict, exclude_drone: Optional[int] = None) -> int:
+        return shelter["capacity"] - shelter["occupants"] - self._reserved(shelter, exclude_drone)
+
+    def _house(self, sid: str, g: dict) -> None:
+        self._residents[sid].append(g)
+        self.shelters[sid]["occupants"] = headcount(self._residents[sid])
+
+    def enable_network(self, announce: bool = True) -> list[str]:
+        """Use every active shelter as a delivery point. Returns the names newly added."""
+        added = []
+        for s in self._active_shelters():
+            cell = (s["x"], s["y"])
+            self.world.zone(*cell).risk = "safe"
+            if cell not in self.sanctuaries:
+                self.sanctuaries.append(cell)
+                added.append(s["name"])
+        self.network = True
+        if announce and added:
+            self.log("INFO", "🛡 Relief shelters online: " + ", ".join(added))
+        return added
+
+    def allocate_resources(self) -> dict:
+        """Supplies for everyone in an active shelter.
+
+        Before Zero Hour every shelter uses its own stock. After an adapted collapse,
+        supplies are pooled (+ SALVAGE_RATE of the lost sanctuary's stock), medical goes to
+        critical people first, and food/energy are shared max-min fairly with a 50% floor.
+        """
+        active = self._active_shelters()
+        groups = {s["id"]: self._residents[s["id"]] for s in active}
+        stocks = {s["id"]: {r: s[r] for r in RESOURCES} for s in active}
+        names = {s["id"]: s["name"] for s in active}
+        if self.zero_hour and self.zero_hour["adapt"]:
+            lost = [s for s in self.shelters.values() if s["status"] == "collapsed"]
+            salvage = {r: SALVAGE_RATE * sum(s[r] for s in lost) for r in RESOURCES}
+            out = allocate(groups, stocks, "pooled", salvage, names)
+            out["salvage_rate"] = SALVAGE_RATE
+            return out
+        return allocate(groups, stocks, "local", None, names)
+
+    def unmet_needs(self, alloc: Optional[dict] = None) -> dict:
+        """People without a safe place, and supply shortfalls per shelter."""
+        alloc = alloc or self.allocate_resources()
+        shortfall = {}
+        for sid, row in alloc["shelters"].items():
+            gap = {r: round(row["demand"][r] - row["allocated"][r], 1) for r in RESOURCES
+                   if row["demand"][r] - row["allocated"][r] > 0.05}
+            if gap:
+                shortfall[sid] = gap
+        total = {r: round(sum(g.get(r, 0) for g in shortfall.values()), 1) for r in RESOURCES}
+        overcrowded = [s["name"] for s in self._active_shelters() if s["occupants"] > s["capacity"]]
+        out = {
+            "unsheltered_people": headcount(self.unsheltered),
+            "unsheltered_critical": critical_count(self.unsheltered),
+            "unsheltered_needs": demand_of(self.unsheltered),
+            "in_danger": headcount(self.in_danger),
+            "overcrowded": overcrowded,
+            "shortfall": shortfall,
+            "total_shortfall": total,
+        }
+        out["any"] = bool(out["unsheltered_people"] or out["in_danger"] or overcrowded or any(total.values()))
+        return out
+
+    # ------------------------------------------------------------ Round 3: Zero Hour
+    def _edge_cells(self, center: Cell) -> list[Cell]:
+        """Cells just outside the collapse radius, ordered around it."""
+        cx, cy = center
+        cells = [(x, y) for y in range(self.world.height) for x in range(self.world.width)
+                 if COLLAPSE_RADIUS < math.hypot(x - cx, y - cy) <= COLLAPSE_RADIUS + 1.25]
+        return sorted(cells, key=lambda c: math.atan2(c[1] - cy, c[0] - cx)) or [center]
+
+    def _census_groups(self, shelter: dict) -> tuple[list[dict], str]:
+        """The shelter's own residents as displaced groups: from the CV feed if there is one
+        for this sanctuary, otherwise generated at the collapse edge (~20% critical)."""
+        data, meta = _read_json(CV_DISPLACED_PATH), _read_json(CV_DISPLACED_META_PATH)
+        same_site = not isinstance(meta, dict) or meta.get("collapsed_id") in (None, shelter["id"])
+        if isinstance(data, list) and data and same_site:
+            try:
+                groups = []
+                for i, d in enumerate(data):
+                    x, y, n = int(d["x"]), int(d["y"]), int(d["group_size"])
+                    if not self.world.in_bounds(x, y) or n < 1:
+                        raise ValueError(f"entry {i} at ({x},{y}) size {n}")
+                    groups.append(group("displaced", float(d.get("priority", 1.0)), n, x, y, gid=i))
+                return groups, "cv"
+            except (KeyError, TypeError, ValueError) as e:
+                self.log("CV_ERROR", f"CV displaced-population file ignored ({e})")
+
+        base = headcount(g for g in self._residents[shelter["id"]] if g["kind"] == "resident")
+        edge = self._edge_cells((shelter["x"], shelter["y"]))
+        rng = self._census_rng
+        groups, left, i = [], base, 0
+        while left > 0:
+            size = min(left, rng.choice((1, 2, 2, 3, 3, 4)))
+            x, y = edge[(i * 3) % len(edge)]
+            groups.append(group("displaced", 1.0, size, x, y, gid=i))
+            left -= size
+            i += 1
+        if groups:
+            critical = set(rng.sample(range(len(groups)), max(1, round(CRITICAL_SHARE * len(groups)))))
+            for k, g in enumerate(groups):
+                g["priority"] = rng.choice((2.0, 3.0)) if k in critical else rng.choice((0.5, 1.0))
+        return groups, "local"
+
+    def apply_census(self, sanctuary_id: str = "wakanda") -> int:
+        """Replace a shelter's anonymous residents with the counted, triaged population.
+
+        Same people in every scenario, so the before/after comparison is fair. Also starts
+        recording delivery trip lengths. Returns the number of people counted.
+        """
+        sh = self.shelters.get(sanctuary_id)
+        if sh is None:
+            raise ValueError(f"unknown sanctuary {sanctuary_id!r}; expected one of {sorted(self.shelters)}")
+        self._track_trips = True
+        if self._census_done:
+            return headcount(self._residents[sh["id"]])
+        groups, source = self._census_groups(sh)
+        registered = headcount(g for g in self._residents[sh["id"]] if g["kind"] == "resident")
+        self._residents[sh["id"]] = [g for g in self._residents[sh["id"]] if g["kind"] != "resident"] + groups
+        sh["occupants"] = headcount(self._residents[sh["id"]])
+        n, crit = headcount(groups), critical_count(groups)
+        self._census_done = True
+        self._census_source = source
+        self._census_count = n
+        if source == "cv":
+            note = f" (registry said {registered})" if n != registered else ""
+            self.log("INTEL", f"📷 CV census at {sh['name']}: {n} people, {crit} critical{note}")
+        else:
+            self.log("SAMPLE_DATA", f"📦 Using sample data — no CV feed, estimated {n} people at {sh['name']} ({crit} critical)")
+        return n
+
+    def _collapse_area(self, shelter: dict) -> tuple[set, set, str]:
+        """(collapsing cells, unstable cells, source). Local rule, plus ML's post-collapse
+        assessment of the blast area when ml/outputs has one for this sanctuary."""
+        center = (shelter["x"], shelter["y"])
+        collapsing, unstable = collapse_cells(self.world.width, self.world.height, center,
+                                              COLLAPSE_RADIUS, COLLAPSE_SHOCKWAVE)
+        source = "local"
+        ml, meta = _read_json(ML_COLLAPSE_RISK_PATH), _read_json(ML_COLLAPSE_META_PATH)
+        if isinstance(ml, dict) and (not isinstance(meta, dict) or meta.get("collapsed_id") in (None, shelter["id"])):
+            source = "ml"
+            reach = COLLAPSE_RADIUS + COLLAPSE_SHOCKWAVE
+            for key, risk in ml.items():
+                try:
+                    x, y = (int(v) for v in str(key).split(","))
+                except ValueError:
+                    continue
+                if not self.world.in_bounds(x, y) or math.hypot(x - center[0], y - center[1]) > reach:
+                    continue  # only the blast area: the rest of the map is the sim's own
+                if risk == "collapsing":
+                    collapsing.add((x, y))
+                elif risk == "unstable":
+                    unstable.add((x, y))
+        keep = {(s["x"], s["y"]) for s in self._active_shelters() if s is not shelter}
+        return collapsing - keep, unstable - keep - collapsing, source
+
+    def _suitability(self, shelter: dict) -> Optional[dict]:
+        """ML shelter ratings {id: label} for this collapse, or None."""
+        data, meta = _read_json(ML_SUITABILITY_PATH), _read_json(ML_COLLAPSE_META_PATH)
+        if not isinstance(data, list) or (isinstance(meta, dict) and meta.get("collapsed_id") not in (None, shelter["id"])):
+            return None
+        ratings = {r["id"]: r["suitability"] for r in data
+                   if isinstance(r, dict) and r.get("id") in self.shelters and r.get("suitability") in SUITABILITY_RANK}
+        return ratings or None
+
+    def _escape_cell(self, origin: Cell) -> Optional[Cell]:
+        """Closest open cell to origin that still has a route to an active sanctuary.
+        Falls back to the closest open cell if none connects."""
+        q, seen, fallback = deque([origin]), {origin}, None
+        while q:
+            c = q.popleft()
+            if not self._is_sanctuary(c) and self.world.zone(*c).risk != "collapsing":
+                if fallback is None:
+                    fallback = c
+                if any(self._path(c, home) for home in self.sanctuaries):
+                    return c
+            for dx, dy in NEIGHBORS4:
+                n = (c[0] + dx, c[1] + dy)
+                if n not in seen and self.world.in_bounds(*n):
+                    seen.add(n)
+                    q.append(n)
+        return fallback
+
+    def _plan_path(self, a: Cell, b: Cell) -> Optional[list]:
+        if tuple(a) == tuple(b):
+            return []
+        return self._path(tuple(a), tuple(b)) or None
+
+    def _on_the_move(self) -> tuple[list[tuple[Drone, dict]], list[dict]]:
+        """Snapshot: (drones with cargo + their cargo as a group, survivors still in the field)."""
+        in_flight = []
+        for d in self._active_drones():
+            cargo = [self._survivor(i) for i in self._cargo.get(d.id, [])]
+            cargo = [c for c in cargo if c]
+            if not cargo:
+                continue
+            home = self._home.get(d.id) if d.status == "returning" else self._best_home((d.x, d.y), d)[0]
+            route = len(d.path) if d.status == "returning" else len(self._path((d.x, d.y), home) if home else [])
+            in_flight.append((d, group("in_flight", max(c.priority for c in cargo), len(cargo), d.x, d.y,
+                                       drone_id=d.id, fixed=True, home=home, route=route,
+                                       survivor_ids=[c.id for c in cargo])))
+        field = [group("field", s.priority, 1, s.x, s.y, survivor_id=s.id, fixed=True)
+                 for s in self.world.survivors if not s.rescued]
+        return in_flight, field
+
+    def _scenario(self, shelters: list[dict], groups: dict, active: set, routes, unsheltered, in_danger, alloc) -> dict:
+        return {
+            "shelters": {s["id"]: {"capacity": s["capacity"], "active": s["id"] in active, "groups": groups[s["id"]]}
+                         for s in shelters},
+            "unsheltered": unsheltered, "in_danger": in_danger, "routes": routes, "allocation": alloc,
+        }
+
+    def _stocks(self, ids) -> dict:
+        return {sid: {r: self.shelters[sid][r] for r in RESOURCES} for sid in ids}
+
+    def _plan_original(self, residents: dict, in_flight, field):
+        """ORIGINAL plan, scored on the intact map: everyone reaches the shelter they were headed for."""
+        shelters = list(self.shelters.values())
+        targets = [s for s in self._active_shelters() if (s["x"], s["y"]) in self.sanctuaries]
+        groups = {sid: [dict(g) for g in gs] for sid, gs in residents.items()}
+        routes, unsheltered = [], []
+        for _d, u in in_flight:
+            sh = self._shelter_at(u["home"]) if u["home"] else None
+            if sh:
+                groups[sh["id"]].append(u)
+                routes.append((u["route"], u["count"]))
+            else:
+                unsheltered.append(u)
+        free = {s["id"]: s["capacity"] - headcount(groups[s["id"]]) for s in targets}
+        assigned, left = relocate(field, targets, free, self._plan_path)
+        dest = {}
+        for a in assigned:
+            groups[a["shelter"]].append(dict(a["unit"], count=a["count"]))
+            routes.append((len(a["path"]), a["count"]))
+            dest[a["unit"]["survivor_id"]] = (a["shelter"], len(a["path"]))
+        unsheltered += [dict(x["unit"], count=x["count"]) for x in left]
+        active = {s["id"] for s in self._active_shelters()}
+        alloc = allocate({sid: groups[sid] for sid in active}, self._stocks(active), "local")
+        return self._scenario(shelters, groups, active, routes, unsheltered, [], alloc), dest
+
+    def _plan_no_adaptation(self, lost: dict, residents: dict, in_flight, field, dest):
+        """NO ADAPTATION: drones keep their old destinations (the lost sanctuary included),
+        residents walk to the nearest shelter regardless of capacity, supplies stay local."""
+        shelters = list(self.shelters.values())
+        others = self._active_shelters()
+        center = (lost["x"], lost["y"])
+        groups = {sid: [dict(g) for g in gs] for sid, gs in residents.items()}
+        groups[lost["id"]] = []
+        routes, unsheltered, danger = [], [], []
+        for g in residents[lost["id"]]:
+            sid, path = nearest_shelter(g, others, self._plan_path)
+            if sid is None:
+                danger.append(g)
+            else:
+                groups[sid].append(dict(g))
+                routes.append((len(path), g["count"]))
+        for _d, u in in_flight:
+            routes.append((u["route"], u["count"]))
+            if u["home"] == center:
+                danger.append(u)
+            elif u["home"] and self._shelter_at(u["home"]):
+                groups[self._shelter_at(u["home"])["id"]].append(u)
+            else:
+                unsheltered.append(u)
+        for u in field:
+            target = dest.get(u["survivor_id"])
+            if target is None:
+                unsheltered.append(u)
+                continue
+            routes.append((target[1], 1))
+            if target[0] == lost["id"]:
+                danger.append(u)
+            else:
+                groups[target[0]].append(u)
+        active = {s["id"] for s in others}
+        alloc = allocate({sid: groups[sid] for sid in active}, self._stocks(active), "local")
+        return self._scenario(shelters, groups, active, routes, unsheltered, danger, alloc)
+
+    def _plan_adapted(self, lost: dict, residents: dict, in_flight, field, rank):
+        """ADAPTED: capacity-constrained relocation (critical first, shortest safe route, ML
+        suitability), drones re-homed, pooled supplies with salvage and fair shares."""
+        shelters = list(self.shelters.values())
+        others = self._active_shelters()
+        center = (lost["x"], lost["y"])
+        groups = {sid: [dict(g) for g in gs] for sid, gs in residents.items()}
+        groups[lost["id"]] = []
+        units = [dict(g) for g in residents[lost["id"]]]
+        heading_here = [u for _d, u in in_flight if u["home"] == center]
+        free = {s["id"]: s["capacity"] - headcount(groups[s["id"]]) for s in others}
+        routes, unsheltered = [], []
+        for _d, u in in_flight:
+            if u["home"] != center and u["home"] and self._shelter_at(u["home"]):
+                sid = self._shelter_at(u["home"])["id"]
+                groups[sid].append(u)
+                free[sid] = free.get(sid, 0) - u["count"]
+                routes.append((u["route"], u["count"]))
+        assigned, left = relocate(units + heading_here, others, free, self._plan_path, rank)
+        for a in assigned:
+            groups[a["shelter"]].append(dict(a["unit"], count=a["count"]))
+            routes.append((len(a["path"]), a["count"]))
+        unsheltered += [dict(x["unit"], count=x["count"]) for x in left]
+        f_assigned, f_left = relocate(field, others, free, self._plan_path)
+        for a in f_assigned:
+            groups[a["shelter"]].append(dict(a["unit"], count=a["count"]))
+            routes.append((len(a["path"]), a["count"]))
+        unsheltered += [dict(x["unit"], count=x["count"]) for x in f_left]
+        active = {s["id"] for s in others}
+        salvage = {r: SALVAGE_RATE * lost[r] for r in RESOURCES}
+        alloc = allocate({sid: groups[sid] for sid in active}, self._stocks(active), "pooled", salvage)
+        scenario = self._scenario(shelters, groups, active, routes, unsheltered, [], alloc)
+        return scenario, assigned, left
+
+    def crisis_sanctuary_collapse(self, sanctuary_id: str = "wakanda", adapt: bool = True) -> dict:
+        """ZERO HOUR: a sanctuary collapses. Its people must be relocated to the shelters left.
+
+        adapt=True (default): mark the area unsafe, relocate the displaced within capacity,
+        re-route drones, pool and re-prioritise supplies, and compare BEFORE vs NO ADAPTATION
+        vs ADAPTED (self.comparison).
+        adapt=False: the swarm keeps its original plan (baseline for run_zero_hour.py).
+        """
+        sh = self.shelters.get(sanctuary_id)
+        if sh is None:
+            raise ValueError(f"unknown sanctuary {sanctuary_id!r}; expected one of {sorted(self.shelters)}")
+        if sh["status"] == "collapsed":
+            raise ValueError(f"{sh['name']} has already collapsed")
+        if not [s for s in self._active_shelters() if s is not sh]:
+            raise ValueError("no other shelter is left to relocate people to")
+        sid, name, center = sh["id"], sh["name"], (sh["x"], sh["y"])
+
+        # a) BEFORE: count the population, snapshot everyone on the move, score the original plan.
+        self.apply_census(sid)
+        residents = {k: [dict(g) for g in v] for k, v in self._residents.items()}
+        in_flight, field = self._on_the_move()
+        before, dest = self._plan_original(residents, in_flight, field) if adapt else (None, {})
+
+        # b) The sanctuary falls.
+        sh["status"] = "collapsed"
+        self.log("CRISIS", f"☢ ZERO HOUR — {name.upper()} COLLAPSED")
+        info = {"sanctuary_id": sid, "name": name, "center": list(center), "tick": self.tick, "adapt": adapt,
+                "primary": bool(sh.get("primary")), "relocations": [], "suitability": None,
+                "sources": {"ml_risk": False, "ml_suitability": False,
+                            "cv_displaced": self._census_count if self._census_source == "cv" else None,
+                            "cv_source": self._census_source},
+                "displaced_total": headcount(residents[sid]) + sum(u["count"] for _d, u in in_flight if u["home"] == center)}
+        self.zero_hour = info
+
+        if not adapt:
+            self.log("ALERT", "No adaptation: drones keep the original plan, residents scatter to the nearest shelter")
+            for g in residents[sid]:
+                target, _path = nearest_shelter(g, self._active_shelters(), self._plan_path)
+                if target is None:
+                    self.in_danger.append(g)
+                else:
+                    self._house(target, dict(g, x=self.shelters[target]["x"], y=self.shelters[target]["y"]))
+            self._residents[sid] = []
+            sh["occupants"] = 0
+            return info
+
+        collapsing, unstable, risk_source = self._collapse_area(sh)
+        for c in collapsing:
+            self.world.zone(*c).risk = "collapsing"
+            self._locked[c] = "collapsing"
+        for c in unstable:
+            if self.world.zone(*c).risk == "safe":
+                self.world.zone(*c).risk = "unstable"
+            self._locked[c] = self.world.zone(*c).risk
+        if center in self.sanctuaries:
+            self.sanctuaries.remove(center)
+        self.enable_network()
+        info["sources"]["ml_risk"] = risk_source == "ml"
+        # Drones caught in the blast area climb out to the nearest open cell first.
+        flight_units = {d.id: u for d, u in in_flight}
+        for d in self._active_drones():
+            if self.world.zone(d.x, d.y).risk != "collapsing":
+                continue
+            exit_cell = self._escape_cell((d.x, d.y))
+            if exit_cell is None:
+                continue
+            d.x, d.y = exit_cell
+            self._sense(d)
+            self.log("ALERT", f"🚁 {_short(d)} scrambles out of the {name} blast zone to ({d.x},{d.y})")
+            if d.id in flight_units:
+                flight_units[d.id]["x"], flight_units[d.id]["y"] = exit_cell
+            goal = self._goal_of(d)
+            if d.status == "en_route" and goal is not None:
+                d.path = self._path(exit_cell, goal)
+            elif d.status == "idle":
+                d.path = []
+        # Everyone inside the blast area first gets out to the nearest open cell.
+        for g in residents[sid]:
+            if self.world.zone(g["x"], g["y"]).risk == "collapsing":
+                exit_cell = self._escape_cell((g["x"], g["y"]))
+                if exit_cell is not None:
+                    g["x"], g["y"] = exit_cell
+        if risk_source == "ml":
+            self.log("INTEL", f"🧠 ML post-collapse threat map applied: {len(collapsing)} zones collapsing, {len(unstable)} unstable")
+        else:
+            self.log("SAMPLE_DATA", f"📦 Using sample data — no ML collapse map, local rule: {len(collapsing)} zones collapsing")
+
+        # c) + d) relocate the displaced within capacity.
+        ratings = self._suitability(sh)
+        rank = {k: SUITABILITY_RANK[v] for k, v in ratings.items()} if ratings else None
+        info["suitability"] = ratings
+        info["sources"]["ml_suitability"] = ratings is not None
+        if ratings:
+            order = ", ".join(f"{self.shelters[k]['name']} {v}" for k, v in sorted(ratings.items(), key=lambda kv: SUITABILITY_RANK[kv[1]]) if k != sid)
+            self.log("INTEL", f"🧠 ML shelter suitability: {order}")
+        else:
+            self.log("SAMPLE_DATA", "📦 No ML suitability ratings — ranking shelters by route length")
+        no_adapt = self._plan_no_adaptation(sh, residents, in_flight, field, dest)
+        adapted, assigned, left = self._plan_adapted(sh, residents, in_flight, field, rank)
+
+        self._residents[sid] = []
+        sh["occupants"] = 0
+        per_shelter: dict[str, list[int]] = {}
+        drones = {d.id: d for d, _u in in_flight}
+        for a in assigned:
+            u, target = a["unit"], self.shelters[a["shelter"]]
+            if u["kind"] == "in_flight":
+                d = drones[u["drone_id"]]
+                self._home[d.id] = (target["x"], target["y"])
+                self._replace_path(d, list(a["path"]), f"{name} lost, delivering to {target['name']}")
+                continue
+            self._house(target["id"], dict(u, count=a["count"], x=target["x"], y=target["y"]))
+            if u["kind"] == "survivor" and u.get("survivor_id") is not None:
+                s = self._survivor(u["survivor_id"])
+                if s:
+                    s.shelter = target["id"]
+            stats = per_shelter.setdefault(target["id"], [0, 0])
+            stats[0] += a["count"]
+            stats[1] += a["count"] if u["priority"] >= 2 else 0
+            info["relocations"].append({"shelter": target["id"], "count": a["count"], "critical": u["priority"] >= 2,
+                                        "from": [u["x"], u["y"]], "path": [list(c) for c in a["path"]]})
+        for target_id, (n, crit) in per_shelter.items():
+            extra = f", {crit} critical" if crit else ""
+            self.log("RELOCATE", f"🚶 {n} civilians relocating to {self.shelters[target_id]['name']}{extra}")
+        for x in left:
+            u = x["unit"]
+            if u["kind"] == "in_flight":
+                d = drones[u["drone_id"]]
+                self._send_home(d, f"{name} lost, no shelter space: heading to the nearest safe zone")
+                continue
+            self.unsheltered.append(dict(u, count=x["count"]))
+            if u["kind"] == "survivor" and u.get("survivor_id") is not None:
+                s = self._survivor(u["survivor_id"])
+                if s:
+                    s.shelter = None
+        if left:
+            n = sum(x["count"] for x in left if x["unit"]["kind"] != "in_flight")
+            crit = sum(x["count"] for x in left if x["unit"]["kind"] != "in_flight" and x["unit"]["priority"] >= 2)
+            if n:
+                self.log("UNSHELTERED", f"⚠ No shelter space left for {n} civilians ({crit} critical) — UNSHELTERED")
+
+        # e) every drone still flying to the lost sanctuary re-plans; survivors flee the blast.
+        for d in self._active_drones():
+            if d.status == "returning" and self._home.get(d.id) == center:
+                self._send_home(d, f"{name} lost, heading to the nearest shelter with room")
+        self._evacuate(collapsing)
+        self._reroute_all(f"{name} collapse zone")
+
+        # f) + g) supplies and unmet needs.
+        alloc = self.allocate_resources()
+        cov = alloc["totals"]["coverage"]
+        self.log("SUPPLY", f"📦 Supply network pooled (+{int(SALVAGE_RATE * 100)}% salvaged from {name}): "
+                           f"food {cov['food']:.0f}%, energy {cov['energy']:.0f}%, medical {cov['medical']:.0f}%")
+        unmet = self.unmet_needs(alloc)
+        if unmet["any"]:
+            short = ", ".join(f"{r} {v:g}" for r, v in unmet["total_shortfall"].items() if v)
+            self.log("UNMET", f"UNMET NEEDS: {unmet['unsheltered_people']} unsheltered"
+                              + (f", shortfall {short}" if short else ""))
+
+        # h) + i) compare the three plans.
+        self.comparison = {
+            "tick": self.tick,
+            "sanctuary": name,
+            "before": evaluate(before),
+            "no_adaptation": evaluate(no_adapt),
+            "adapted": evaluate(adapted),
+            "better": METRIC_BETTER,
+            "kind": "projection",
+        }
+        self._world_disrupted()
+        return info
+
+    def outcome(self) -> dict:
+        """Metrics for what actually happened (use after the mission ends)."""
+        shelters = list(self.shelters.values())
+        groups = {s["id"]: list(self._residents[s["id"]]) for s in shelters}
+        left_behind = [group("field", s.priority, 1, s.x, s.y, survivor_id=s.id)
+                       for s in self.world.survivors if not s.delivered]
+        routes = [(len(r["path"]), r["count"]) for r in (self.zero_hour or {}).get("relocations", [])]
+        routes += [(t, 1) for t in self._trips]
+        active = {s["id"] for s in self._active_shelters()}
+        scenario = self._scenario(shelters, groups, active, routes, self.unsheltered + left_behind,
+                                  self.in_danger, self.allocate_resources())
+        return evaluate(scenario)
+
     # ------------------------------------------------------------ demo script
     def _busiest_path_cell(self) -> Optional[Cell]:
         """The cell most drone routes pass through (ties: middle of the longest route)."""
@@ -1052,6 +1687,18 @@ class SwarmController:
         data["params"] = {"speed": self.speed, "capacity": self.capacity}
         data["demo"] = {"active": self.demo_active, "pending": sorted(self.script)}
         data["report"] = self.report() if self.complete else None
+        # Round 3: shelter network, supplies, Zero Hour comparison.
+        alloc = self.allocate_resources()
+        data["shelters"] = [
+            {**s, "reserved": self._reserved(s), "critical": critical_count(self._residents[s["id"]]),
+             "in_use": (s["x"], s["y"]) in self.sanctuaries}
+            for s in self.shelters.values()
+        ]
+        data["network"] = self.network
+        data["zero_hour"] = self.zero_hour
+        data["resources"] = alloc
+        data["unmet"] = self.unmet_needs(alloc)
+        data["comparison"] = self.comparison
         return data
 
     def report(self) -> dict:
@@ -1125,6 +1772,26 @@ class SwarmController:
         return self.state()
 
 
+def run_zero_hour(seed: int = DEMO_SEED, adapt: bool = True, collapse: bool = True,
+                  sanctuary_id: str = "wakanda", collapse_tick: int = ZERO_HOUR_TICK,
+                  max_ticks: int = 400, primary_first: bool = ZERO_HOUR_PRIMARY_FIRST) -> SwarmController:
+    """One complete Zero Hour mission.
+
+    collapse=False is the ORIGINAL plan (same people counted, nothing collapses).
+    adapt=False collapses the sanctuary but the swarm keeps its original plan.
+    primary_first: before the collapse, every rescue goes to the primary sanctuary.
+    """
+    sim = SwarmController(World.random(seed=seed), seed=seed, network=not primary_first)
+    while sim.tick < collapse_tick:
+        sim.step()
+    if collapse:
+        sim.crisis_sanctuary_collapse(sanctuary_id, adapt=adapt)
+    else:
+        sim.apply_census(sanctuary_id)
+    sim.run_until_done(max_ticks)
+    return sim
+
+
 if __name__ == "__main__":
     import sys
 
@@ -1132,6 +1799,13 @@ if __name__ == "__main__":
         sys.stdout.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
         pass
+
+    if "--zero-hour" in sys.argv:
+        for label, kwargs in (("ORIGINAL", {"collapse": False}), ("NO ADAPTATION", {"adapt": False}),
+                              ("ADAPTED", {"adapt": True})):
+            sim = run_zero_hour(**kwargs)
+            print(f"{label:<14} ticks={sim.tick:<4} {sim.outcome()}")
+        sys.exit(0)
 
     demo_crises = "--doom" in sys.argv
     swarm = SwarmController(World.random(seed=42), seed=42)
