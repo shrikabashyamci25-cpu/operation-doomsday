@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iron Legion Rescue Grid</title>
+<style>
+  :root {
+    --bg: #05090f;
+    --panel: #0a1420;
+    --border: #12324a;
+    --text: #cfe8f5;
+    --muted: #5f8299;
+    --cyan: #3ee6ff;
+    --orange: #ff9b3d;
+    --green: #4dff9a;
+    --purple: #b46cff;
+    --red: #ff4d5e;
+    --doom: #ff2a3d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at top, #0b1a2a 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: "Consolas", "SFMono-Regular", "Menlo", monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
+  }
+  h1 {
+    margin: 0; font-size: 18px; letter-spacing: 4px; color: var(--cyan);
+    text-shadow: 0 0 8px rgba(62, 230, 255, 0.6);
+  }
+  .sub { color: var(--muted); font-size: 12px; letter-spacing: 2px; }
+  main {
+    display: flex; gap: 20px; padding: 20px; flex-wrap: wrap; align-items: flex-start;
+  }
+  .stage { display: flex; flex-direction: column; gap: 12px; }
+  canvas {
+    display: block;
+    border: 1px solid var(--border);
+    box-shadow: 0 0 24px rgba(62, 230, 255, 0.12);
+    max-width: 100%;
+    height: auto;
+  }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, input {
+    font: inherit; font-size: 13px; letter-spacing: 1px;
+    background: var(--panel); color: var(--cyan);
+    border: 1px solid var(--border); padding: 8px 14px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--cyan); box-shadow: 0 0 10px rgba(62, 230, 255, 0.35); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  input { width: 90px; cursor: text; color: var(--text); }
+  .hint { color: var(--muted); font-size: 11px; }
+
+  .sidecol { width: 340px; max-width: 100%; display: flex; flex-direction: column; gap: 16px; }
+  aside {
+    background: var(--panel); border: 1px solid var(--border);
+    display: flex; flex-direction: column;
+  }
+  aside h2, .doom h2 {
+    margin: 0; padding: 12px 14px; font-size: 13px; letter-spacing: 3px;
+    color: var(--cyan); border-bottom: 1px solid var(--border);
+  }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); }
+  .stat { background: var(--panel); padding: 10px 14px; }
+  .stat.wide { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+  .stat .k { color: var(--muted); font-size: 10px; letter-spacing: 2px; }
+  .stat .v { font-size: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .badge {
+    display: inline-block; position: static; visibility: visible;
+    font-size: 12px; font-weight: bold; letter-spacing: 2px; padding: 4px 10px;
+    border: 1px solid currentColor; background: rgba(62, 230, 255, 0.08);
+  }
+  .badge.central { color: var(--cyan); }
+  .badge.autonomous { color: var(--orange); animation: blink 1.2s steps(2, start) infinite; }
+  @keyframes blink { to { opacity: 0.45; } }
+
+  #log {
+    list-style: none; margin: 0; padding: 8px 0; font-size: 12px;
+    position: static; height: 360px; overflow-y: auto;
+    border-top: 1px solid var(--border);
+  }
+  #log li { padding: 5px 14px; border-left: 2px solid transparent; line-height: 1.4; }
+  #log li .t { color: var(--muted); margin-right: 6px; }
+  #log li.REPLAN     { color: var(--orange); border-left-color: var(--orange); }
+  #log li.RESCUE     { color: var(--green);  border-left-color: var(--green); }
+  #log li.DELIVERED  { color: var(--purple); border-left-color: var(--purple); }
+  #log li.ALERT      { color: var(--orange); }
+  #log li.RESTORE    { color: var(--cyan); border-left-color: var(--cyan); }
+  #log li.UNREACHABLE, #log li.ABORT, #log li.STRANDED, #log li.TIMEOUT, #log li.LOSS { color: var(--red); }
+  #log li.CRISIS, #log li.FAILED {
+    color: #fff; background: rgba(255, 42, 61, 0.18); border-left-color: var(--doom); font-weight: bold;
+  }
+  #log li.COMPLETE   { color: var(--cyan); font-weight: bold; }
+  #log li.INTEL      { color: #9fdcff; border-left-color: var(--cyan); }
+  #log li.ML_OFFLINE { color: var(--orange); border-left-color: var(--orange); }
+  #log li.ML_ERROR   { color: var(--red); }
+  .intel button { color: var(--text); }
+  .chip {
+    font-size: 11px; letter-spacing: 2px; padding: 5px 10px; border: 1px solid var(--border);
+    color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .chip.online  { color: var(--green); border-color: rgba(77, 255, 154, 0.5); }
+  .chip.offline { color: var(--orange); border-color: rgba(255, 155, 61, 0.5); }
+  #status { font-size: 12px; color: var(--muted); }
+  #status.err { color: var(--red); }
+
+  /* ---- DOOM PROTOCOL ---- */
+  .doom {
+    border: 1px solid var(--doom);
+    background: repeating-linear-gradient(-45deg, rgba(255, 42, 61, 0.06) 0 10px, rgba(255, 42, 61, 0.02) 10px 20px), var(--panel);
+    box-shadow: 0 0 18px rgba(255, 42, 61, 0.2);
+  }
+  .doom h2 { color: var(--doom); border-bottom-color: rgba(255, 42, 61, 0.4); text-shadow: 0 0 8px rgba(255, 42, 61, 0.6); }
+  .doom .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+  .doom button {
+    color: #ffd6da; border-color: rgba(255, 42, 61, 0.5); background: rgba(40, 4, 10, 0.8);
+    font-size: 12px; padding: 9px 8px; text-align: left;
+  }
+  .doom button:hover:not(:disabled) { border-color: var(--doom); box-shadow: 0 0 12px rgba(255, 42, 61, 0.5); }
+  .doom button.wide { grid-column: 1 / -1; text-align: center; font-weight: bold; letter-spacing: 3px; }
+
+  #flash {
+    position: fixed; inset: 0; background: var(--doom); opacity: 0; pointer-events: none; z-index: 50;
+  }
+  #flash.on { animation: flash 0.4s ease-out; }
+  @keyframes flash { 0% { opacity: 0.55; } 100% { opacity: 0; } }
+
+  canvas.shake { animation: shake 0.5s cubic-bezier(.36, .07, .19, .97); }
+  @keyframes shake {
+    10%, 90% { transform: translate(-2px, 1px); }
+    20%, 80% { transform: translate(4px, -2px); }
+    30%, 50%, 70% { transform: translate(-7px, 3px); }
+    40%, 60% { transform: translate(7px, -3px); }
+  }
+
+  #banner {
+    position: fixed; top: 16px; left: 50%; z-index: 60;
+    transform: translate(-50%, -160%);
+    transition: transform 0.25s ease-out;
+    max-width: calc(100vw - 32px);
+    padding: 14px 28px;
+    background: rgba(30, 2, 8, 0.92);
+    border: 1px solid var(--doom);
+    box-shadow: 0 0 30px rgba(255, 42, 61, 0.6);
+    color: #fff; font-size: 18px; font-weight: bold; letter-spacing: 2px; text-align: center;
+    text-shadow: 0 0 10px rgba(255, 42, 61, 0.9);
+    pointer-events: none;
+  }
+  #banner.show { transform: translate(-50%, 0); }
+  #banner.calm { border-color: var(--cyan); box-shadow: 0 0 30px rgba(62, 230, 255, 0.5); text-shadow: 0 0 10px rgba(62, 230, 255, 0.9); background: rgba(2, 20, 30, 0.92); }
+  #banner small { display: block; font-size: 10px; letter-spacing: 4px; opacity: 0.7; margin-bottom: 4px; }
+
+  #log li.SAMPLE_DATA { color: #ffd27a; border-left-color: #ffc83d; }
+  #log li.DEMO { color: #ffd27a; border-left-color: #ffc83d; font-weight: bold; }
+
+  /* ---- demo + custom crisis ---- */
+  .demo-btn {
+    font-size: 15px; font-weight: bold; letter-spacing: 3px; padding: 12px 22px;
+    color: #1a1200; background: linear-gradient(180deg, #ffd65a, #e0a00f);
+    border: 1px solid #ffd65a; box-shadow: 0 0 18px rgba(255, 200, 61, 0.45);
+  }
+  .demo-btn:hover:not(:disabled) { border-color: #fff3c4; box-shadow: 0 0 26px rgba(255, 200, 61, 0.7); }
+  .custom { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .custom label { font-size: 10px; letter-spacing: 2px; color: #ffb3bb; }
+  .custom textarea {
+    font: 11px/1.45 Consolas, monospace; color: var(--text); background: rgba(5, 9, 15, 0.85);
+    border: 1px solid rgba(255, 42, 61, 0.45); padding: 8px; min-height: 120px; resize: vertical;
+  }
+  .custom .err { font-size: 11px; color: var(--red); min-height: 1em; }
+
+  #report {
+    position: fixed; inset: 0; z-index: 70; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: rgba(2, 5, 10, 0.72); backdrop-filter: blur(3px);
+  }
+  #report.show { display: flex; }
+  .report-card {
+    width: 520px; max-width: 100%; background: var(--panel);
+    border: 1px solid var(--cyan); box-shadow: 0 0 40px rgba(62, 230, 255, 0.35);
+  }
+  .report-card.failed { border-color: var(--doom); box-shadow: 0 0 40px rgba(255, 42, 61, 0.4); }
+  .report-card h2 {
+    margin: 0; padding: 16px 20px; font-size: 18px; letter-spacing: 6px; color: var(--cyan);
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .report-card.failed h2 { color: var(--doom); }
+  .report-card h2 small { font-size: 11px; letter-spacing: 3px; color: var(--muted); }
+  .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); }
+  .report-grid .stat .v { font-size: 26px; }
+  .report-grid .stat .sub2 { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .report-actions { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 20px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    canvas.shake, #flash.on, .badge.autonomous { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="banner"><small>DOOM PROTOCOL</small><span id="banner-text"></span></div>
+<div id="report" role="dialog" aria-modal="true" aria-labelledby="report-title">
+  <div class="report-card" id="report-card">
+    <h2 id="report-title">MISSION REPORT <small id="report-outcome"></small></h2>
+    <div class="report-grid" id="report-grid"></div>
+    <div class="report-actions">
+      <button id="report-again">▶ Run demo again</button>
+      <button id="report-close">Close</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <h1>IRON LEGION // RESCUE GRID</h1>
+  <span class="sub">SWARM CONTROL · SANCTUARY: WAKANDA</span>
+</header>
+<main>
+  <section class="stage">
+    <canvas id="grid" width="640" height="480"></canvas>
+    <div class="controls">
+      <button id="run-demo" class="demo-btn" title="Scripted demo: OPERATION LAST SANCTUARY">▶ RUN DEMO</button>
+    </div>
+    <div class="controls">
+      <button id="start">▶ Start</button>
+      <button id="pause" disabled>❚❚ Pause</button>
+      <button id="step">Step</button>
+      <button id="reset">Reset</button>
+      <input id="seed" type="number" value="42" title="Seed for Reset">
+      <span id="status">Connecting…</span>
+    </div>
+    <div class="controls intel">
+      <button id="load-ml" title="Live ML API if online, otherwise the ML risk_map.json file">🧠 Load ML Threat Map</button>
+      <button id="load-cv" title="Load survivors from the CV survivors file">📷 Load CV Survivors</button>
+      <span class="chip" id="ml-chip" title="ML threat-map API">ML: …</span>
+    </div>
+    <div class="hint">Shift-click a cell to toggle collapse (simulated incursion).</div>
+  </section>
+
+  <div class="sidecol">
+    <aside>
+      <h2>F.R.I.D.A.Y. MISSION LOG</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">TICK</div><div class="v" id="s-tick">0</div></div>
+        <div class="stat"><div class="k">RESCUED</div><div class="v" id="s-rescued">0</div></div>
+        <div class="stat"><div class="k">REPLANS</div><div class="v" id="s-replans">0</div></div>
+        <div class="stat"><div class="k">DISTANCE</div><div class="v" id="s-distance">0</div></div>
+        <div class="stat"><div class="k">RESCUE RATE</div><div class="v" id="m-rate">0%</div></div>
+        <div class="stat"><div class="k">AVG RESCUE TICK</div><div class="v" id="m-time">—</div></div>
+        <div class="stat"><div class="k">RISK EXPOSURE</div><div class="v" id="m-risk">0</div></div>
+        <div class="stat"><div class="k">ACTIVE DRONES</div><div class="v" id="m-drones">0</div></div>
+        <div class="stat wide"><div class="k">MODE</div><span class="badge central" id="s-mode">CENTRAL</span></div>
+      </div>
+      <ul id="log"></ul>
+    </aside>
+
+    <section class="doom">
+      <h2>☢ DOOM PROTOCOL</h2>
+      <div class="grid">
+        <button data-crisis="destroy">☠ Destroy drone</button>
+        <button data-crisis="incursion">🌀 Incursion</button>
+        <button data-crisis="blackout">🛰 Comms blackout</button>
+        <button data-crisis="restore">📡 Restore comms</button>
+        <button data-crisis="wave">🆘 New wave</button>
+        <button data-crisis="snap">🫰 The Snap</button>
+      </div>
+      <div class="custom">
+        <label for="custom-json">CUSTOM CRISIS (JSON)</label>
+        <textarea id="custom-json" spellcheck="false">{
+  "message": "🛡 WAKANDA BREACHED — fall back to the northern outpost!",
+  "blocked_sanctuary": true,
+  "new_sanctuary": [10, 0],
+  "collapse_cells": [[12, 6], [12, 7], [12, 8]],
+  "speed_multiplier": 0.75,
+  "capacity": 2,
+  "survivors": [{"x": 3, "y": 2, "priority": 3}]
+}</textarea>
+        <div class="err" id="custom-err"></div>
+        <button id="inject" class="wide">⚡ Inject Custom Crisis</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+const API = "";              // same origin; set to "http://localhost:5000" if served elsewhere
+const CELL = 32, W = 20, H = 15;
+let stepMs = 300;            // drops to DEMO_TICK_MS (from the server) while the demo runs
+const sanctuaries = () => (state && state.sanctuaries) || [[19, 7]];
+const COLORS = { safe: "#0f2a3a", unstable: "#8a6d00", collapsing: "#7a0d1a" };
+
+const canvas = document.getElementById("grid");
+const ctx = canvas.getContext("2d");
+const $ = (id) => document.getElementById(id);
+
+let state = null;
+let running = false;
+let busy = false;
+let lastEventId = null;      // highest event id seen; null until the first state arrives
+// Drone animation: id -> {from:[x,y], to:[x,y], angle}
+const anim = new Map();
+let animStart = 0;
+
+// ---------------------------------------------------------------- network
+async function api(path, method = "GET", body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: body !== undefined ? { "Content-Type": "application/json" } : {},
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  // Read as text first: if something answers with HTML (old server, wrong port, proxy),
+  // show what came back instead of "Unexpected token '<'".
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    const snippet = text.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160);
+    throw new Error(`${path} → HTTP ${res.status}, not JSON: ${snippet || res.statusText}`);
+  }
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+function setStatus(msg, err = false) {
+  const el = $("status");
+  el.textContent = msg;
+  el.className = err ? "err" : "";
+}
+
+async function apply(promise, { animate = true, pauseOnError = true } = {}) {
+  try {
+    const next = await promise;
+    setState(next, animate);
+    setStatus(running ? "Running" : "Ready");
+    return next;
+  } catch (e) {
+    if (pauseOnError) pause();
+    setStatus("Error: " + e.message, true);
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- state
+function setState(next, animate) {
+  const now = performance.now();
+  for (const d of next.drones) {
+    const prev = anim.get(d.id);
+    const cur = prev ? currentPos(prev, now) : [d.x, d.y];
+    const from = animate ? cur : [d.x, d.y];
+    const to = [d.x, d.y];
+    let angle = prev ? prev.angle : Math.PI; // start facing west, away from sanctuary
+    const dx = to[0] - from[0], dy = to[1] - from[1];
+    if (Math.abs(dx) + Math.abs(dy) > 0.01) angle = Math.atan2(dy, dx);
+    anim.set(d.id, { from, to, angle });
+  }
+  animStart = now;
+
+  // Fire effects for crisis events we haven't seen yet (not on first load / reset).
+  const fresh = lastEventId === null ? [] : next.events.filter((e) => e.id > lastEventId);
+  const maxId = next.events.reduce((m, e) => Math.max(m, e.id), -1);
+  if (lastEventId === null || maxId > lastEventId) lastEventId = maxId;
+  const crisis = fresh.filter((e) => e.type === "CRISIS").pop();
+  const restore = fresh.filter((e) => e.type === "RESTORE").pop();
+  const demoEvt = fresh.filter((e) => e.type === "DEMO").pop();
+  if (crisis) triggerCrisis(crisis.msg);
+  else if (restore) showBanner(restore.msg, true);
+  else if (demoEvt) showBanner(demoEvt.msg, true);
+
+  state = next;
+  renderSidebar();
+  if (next.report && !reportShown) showReport(next.report);
+  if (!next.complete) reportShown = false;
+}
+
+function currentPos(a, now) {
+  const t = Math.min(1, (now - animStart) / stepMs);
+  const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // easeInOutQuad
+  return [a.from[0] + (a.to[0] - a.from[0]) * e, a.from[1] + (a.to[1] - a.from[1]) * e];
+}
+
+// ---------------------------------------------------------------- crisis FX
+let bannerTimer = null;
+
+function restartAnim(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth; // force reflow so the animation restarts
+  el.classList.add(cls);
+}
+
+function showBanner(msg, calm = false) {
+  const b = $("banner");
+  $("banner-text").textContent = msg;
+  b.querySelector("small").textContent = calm ? "F.R.I.D.A.Y." : "DOOM PROTOCOL";
+  b.classList.toggle("calm", calm);
+  b.classList.add("show");
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => b.classList.remove("show"), 2500);
+}
+
+function triggerCrisis(msg) {
+  restartAnim($("flash"), "on");
+  restartAnim(canvas, "shake");
+  showBanner(msg);
+}
+
+// ---------------------------------------------------------------- drawing
+const cx = (x) => x * CELL + CELL / 2;
+
+function draw(now) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!state) return;
+
+  // zones
+  const pulse = 0.5 + 0.5 * Math.sin(now / 250);
+  for (const z of state.zones) {
+    ctx.fillStyle = COLORS[z.risk];
+    ctx.fillRect(z.x * CELL, z.y * CELL, CELL, CELL);
+    if (z.risk === "collapsing") {
+      ctx.fillStyle = `rgba(255, 40, 70, ${0.15 + 0.35 * pulse})`;
+      ctx.fillRect(z.x * CELL, z.y * CELL, CELL, CELL);
+    }
+  }
+  // grid lines
+  ctx.strokeStyle = "rgba(62, 230, 255, 0.07)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= W; x++) { ctx.beginPath(); ctx.moveTo(x * CELL + 0.5, 0); ctx.lineTo(x * CELL + 0.5, H * CELL); ctx.stroke(); }
+  for (let y = 0; y <= H; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL + 0.5); ctx.lineTo(W * CELL, y * CELL + 0.5); ctx.stroke(); }
+
+  const positions = state.drones.map((d) => {
+    const a = anim.get(d.id);
+    return { d, a, pos: a ? currentPos(a, now) : [d.x, d.y] };
+  });
+
+  // autonomous sensor range
+  if (state.mode === "AUTONOMOUS") {
+    const r = (state.sensor_radius || 5) * CELL;
+    for (const { d, pos } of positions) {
+      if (d.status === "destroyed") continue;
+      ctx.beginPath();
+      ctx.arc(cx(pos[0]), cx(pos[1]), r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(62, 230, 255, 0.04)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(62, 230, 255, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  // sanctuary
+  for (const [sx, sy] of sanctuaries()) {
+    ctx.save();
+    ctx.shadowColor = "#b46cff";
+    ctx.shadowBlur = 14 + 8 * pulse;
+    ctx.fillStyle = "rgba(180, 108, 255, 0.35)";
+    ctx.fillRect(sx * CELL + 2, sy * CELL + 2, CELL - 4, CELL - 4);
+    ctx.strokeStyle = "#b46cff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sx * CELL + 2, sy * CELL + 2, CELL - 4, CELL - 4);
+    ctx.fillStyle = "#e9d6ff";
+    ctx.font = "bold 18px Consolas, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(sx === 19 && sy === 7 ? "W" : "S", cx(sx), cx(sy) + 1);
+    ctx.restore();
+  }
+
+  // survivors
+  // Only survivors still waiting on the ground. Carried ones ride with their drone;
+  // delivered ones are counted at the sanctuary instead of drawn.
+  for (const s of state.survivors) {
+    if (s.rescued || s.delivered) continue;
+    ctx.beginPath();
+    ctx.arc(cx(s.x), cx(s.y), 7, 0, Math.PI * 2);
+    {
+      ctx.save();
+      ctx.shadowColor = "#ff4d5e";
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = "#ff4d5e";
+      ctx.fill();
+      ctx.restore();
+      if (s.assigned_drone !== null) {
+        ctx.strokeStyle = "rgba(62, 230, 255, 0.8)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx(s.x), cx(s.y), 11, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // drone paths
+  ctx.save();
+  ctx.setLineDash([3, 5]);
+  ctx.strokeStyle = "rgba(62, 230, 255, 0.7)";
+  ctx.lineWidth = 2;
+  for (const { d, pos } of positions) {
+    if (!d.path.length || d.status === "destroyed") continue;
+    ctx.beginPath();
+    ctx.moveTo(cx(pos[0]), cx(pos[1]));
+    for (const [px, py] of d.path) ctx.lineTo(cx(px), cx(py));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // drones; stack labels of drones sharing a cell so they stay readable
+  const carried = new Map(); // drone id -> survivors aboard
+  for (const s of state.survivors) {
+    if (s.rescued && !s.delivered && s.assigned_drone !== null) {
+      if (!carried.has(s.assigned_drone)) carried.set(s.assigned_drone, []);
+      carried.get(s.assigned_drone).push(s);
+    }
+  }
+  const sanctuaryKeys = new Set(sanctuaries().map((c) => c.join(",")));
+  const seen = new Map();
+  for (const { d, a, pos } of positions) {
+    const key = Math.round(pos[0]) + "," + Math.round(pos[1]);
+    const stack = seen.get(key) || 0;
+    seen.set(key, stack + 1);
+    const lift = sanctuaryKeys.has(key) ? 16 : 0; // clear the sanctuary glow
+    if (d.status === "destroyed") drawWreck(d, pos, stack, now, lift);
+    else {
+      drawDrone(d, pos, a ? a.angle : Math.PI, stack, lift);
+      drawCargo(pos, carried.get(d.id) || []);
+    }
+  }
+  drawSafeCounter(state.survivors.filter((s) => s.delivered).length);
+}
+
+function drawCargo([x, y], aboard) {
+  // Small survivor dots tethered under the drone.
+  aboard.forEach((s, i) => {
+    const px = cx(x), py = cx(y);
+    const dx = px - (aboard.length - 1) * 4 + i * 8, dy = py + 12;
+    ctx.strokeStyle = "rgba(62, 230, 255, 0.6)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, py + 4); ctx.lineTo(dx, dy); ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(dx, dy, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ff4d5e";
+    ctx.fill();
+    ctx.strokeStyle = "#05090f";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+}
+
+function drawSafeCounter(n) {
+  // Just below the primary sanctuary, centred on it but kept inside the canvas.
+  const list = sanctuaries();
+  const [sx, sy] = list[0];
+  const wakanda = list.some(([x, y]) => x === 19 && y === 7);
+  const text = `🛡 ${wakanda ? "SAFE IN WAKANDA" : "SAFE ZONES"}: ${n}`;
+  ctx.font = "bold 11px Consolas, monospace";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  const w = ctx.measureText(text).width + 12;
+  const right = Math.min(canvas.width - 3, Math.max(w + 3, cx(sx) + w / 2));
+  const y = sy + 1 < H ? (sy + 1) * CELL + 12 : sy * CELL - 12;
+  ctx.fillStyle = "rgba(20, 8, 36, 0.85)";
+  ctx.fillRect(right - w, y - 9, w, 18);
+  ctx.strokeStyle = "rgba(180, 108, 255, 0.8)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(right - w + 0.5, y - 8.5, w - 1, 17);
+  ctx.fillStyle = "#e9d6ff";
+  ctx.fillText(text, right - 6, y + 1);
+}
+
+function drawLabel(text, px, py, stack, color, lift = 0) {
+  ctx.font = "10px Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.fillStyle = "rgba(5, 9, 15, 0.75)";
+  const w = ctx.measureText(text).width + 6;
+  const ly = py - 12 - lift - stack * 12;
+  ctx.fillRect(px - w / 2, ly - 11, w, 12);
+  ctx.fillStyle = color;
+  ctx.fillText(text, px, ly);
+}
+
+function drawDrone(d, [x, y], angle, stack, lift = 0) {
+  const px = cx(x), py = cx(y);
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(10, 0);
+  ctx.lineTo(-7, -7);
+  ctx.lineTo(-4, 0);
+  ctx.lineTo(-7, 7);
+  ctx.closePath();
+  ctx.shadowColor = "#3ee6ff";
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = "#3ee6ff";
+  ctx.fill();
+  ctx.restore();
+  drawLabel(d.name.split(" ").pop() + (d.carrying ? ` [${d.carrying}]` : ""), px, py, stack, "#cfe8f5", lift);
+}
+
+function drawWreck(d, [x, y], stack, now, lift = 0) {
+  const px = cx(x), py = cx(y);
+  // smoke: three puffs rising and fading on a loop
+  for (let i = 0; i < 3; i++) {
+    const phase = (now / 1400 + i / 3) % 1;
+    ctx.beginPath();
+    ctx.arc(px + Math.sin(phase * 6 + i) * 3, py - phase * 16, 5 + phase * 9, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(140, 150, 160, ${0.35 * (1 - phase)})`;
+    ctx.fill();
+  }
+  ctx.save();
+  ctx.strokeStyle = "#7d8a94";
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(px - 7, py - 7); ctx.lineTo(px + 7, py + 7);
+  ctx.moveTo(px + 7, py - 7); ctx.lineTo(px - 7, py + 7);
+  ctx.stroke();
+  ctx.restore();
+  drawLabel(d.name.split(" ").pop() + " ✕", px, py, stack, "#7d8a94", lift);
+}
+
+function frame(now) {
+  draw(now);
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- sidebar
+function renderSidebar() {
+  const st = state.stats;
+  $("s-tick").textContent = state.tick;
+  $("s-rescued").textContent = `${st.rescued}/${st.total}`;
+  $("s-replans").textContent = st.replans;
+  $("s-distance").textContent = st.distance;
+
+  setMlChip(state.integrations ? state.integrations.ml_online : null);
+
+  const m = state.metrics;
+  $("m-rate").textContent = `${m.rescue_rate}%`;
+  $("m-time").textContent = m.avg_rescue_time === null ? "—" : m.avg_rescue_time;
+  $("m-risk").textContent = m.risk_exposure;
+  $("m-drones").textContent = `${m.active_drones}/${m.total_drones}`;
+  $("m-drones").style.color = m.active_drones < m.total_drones ? "var(--red)" : "";
+
+  const mode = $("s-mode");
+  mode.textContent = m.mode;
+  mode.className = "badge " + m.mode.toLowerCase();
+
+  const active = state.drones.some((d) => d.status !== "destroyed");
+  for (const b of document.querySelectorAll("[data-crisis]")) {
+    const t = b.dataset.crisis;
+    b.disabled =
+      ((t === "destroy" || t === "snap") && !active) ||
+      (t === "blackout" && !state.comms_online) ||
+      (t === "restore" && state.comms_online);
+  }
+
+  const log = $("log");
+  log.replaceChildren();
+  for (const e of [...state.events].reverse()) {
+    const li = document.createElement("li");
+    li.className = e.type;
+    const t = document.createElement("span");
+    t.className = "t";
+    t.textContent = `T${String(e.tick).padStart(3, "0")}`;
+    li.append(t, document.createTextNode(e.msg));
+    log.append(li);
+  }
+}
+
+// ---------------------------------------------------------------- controls
+async function loop() {
+  while (running) {
+    const t0 = performance.now();
+    await apply(api("/step", "POST"));
+    if (state && state.complete) {
+      pause();
+      const failed = state.events.some((e) => e.type === "FAILED");
+      setStatus(failed ? "Mission failed" : "Mission complete");
+      break;
+    }
+    const wait = stepMs - (performance.now() - t0);
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  }
+}
+
+function start() {
+  if (running) return;
+  running = true;
+  $("start").disabled = true;
+  $("pause").disabled = false;
+  $("step").disabled = true;
+  setStatus("Running");
+  loop();
+}
+
+function pause() {
+  running = false;
+  $("start").disabled = false;
+  $("pause").disabled = true;
+  $("step").disabled = false;
+  setStatus("Paused");
+}
+
+$("start").onclick = start;
+$("pause").onclick = pause;
+$("step").onclick = async () => {
+  if (busy) return;
+  busy = true;
+  await apply(api("/step", "POST"));
+  busy = false;
+};
+$("reset").onclick = async () => {
+  pause();
+  stepMs = 300;
+  hideReport();
+  const raw = $("seed").value.trim();
+  anim.clear();
+  lastEventId = null; // don't replay effects for the new world's log
+  await apply(api("/reset", "POST", raw === "" ? {} : { seed: Number(raw) }), { animate: false });
+};
+
+for (const b of document.querySelectorAll("[data-crisis]")) {
+  b.onclick = () =>
+    apply(api("/crisis", "POST", { type: b.dataset.crisis, params: {} }), { pauseOnError: false });
+}
+
+canvas.addEventListener("click", async (ev) => {
+  if (!ev.shiftKey || !state) return;
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor(((ev.clientX - r.left) / r.width) * W);
+  const y = Math.floor(((ev.clientY - r.top) / r.height) * H);
+  if (sanctuaries().some(([sx, sy]) => sx === x && sy === y)) return;
+  const zone = state.zones.find((z) => z.x === x && z.y === y);
+  const risk = zone.risk === "collapsing" ? "safe" : "collapsing";
+  await apply(api("/load_risk", "POST", { [`${x},${y}`]: risk }), { animate: false, pauseOnError: false });
+});
+
+// ---------------------------------------------------------------- demo
+async function runDemo() {
+  pause();
+  hideReport();
+  anim.clear();
+  lastEventId = null;
+  const st = await apply(api("/demo", "POST"), { animate: false });
+  if (!st) return;
+  stepMs = (st.demo && st.demo.tick_ms) || 250;
+  const intro = st.events.filter((e) => e.type === "DEMO").pop();
+  if (intro) showBanner(intro.msg, true);
+  start();
+}
+$("run-demo").onclick = runDemo;
+
+// ---------------------------------------------------------------- custom crisis
+$("inject").onclick = async () => {
+  const err = $("custom-err");
+  let params;
+  try {
+    params = JSON.parse($("custom-json").value);
+  } catch (e) {
+    err.textContent = "Invalid JSON: " + e.message;
+    return;
+  }
+  err.textContent = "";
+  try {
+    const st = await api("/crisis", "POST", { type: "custom", params });
+    setState(st, false);
+    setStatus(running ? "Running" : "Ready");
+  } catch (e) {
+    err.textContent = e.message; // server-side validation message, nothing was applied
+  }
+};
+
+// ---------------------------------------------------------------- mission report
+let reportShown = false;
+
+function showReport(r) {
+  reportShown = true;
+  const failed = r.outcome === "FAILED";
+  $("report-card").classList.toggle("failed", failed);
+  $("report-outcome").textContent = failed ? "MISSION FAILED" : "MISSION COMPLETE";
+  const tiles = [
+    ["RESCUED", `${r.rescued}/${r.total}`, `${r.rescue_rate}% safe`],
+    ["MISSION TIME", `${r.mission_ticks}`, "ticks"],
+    ["REPLANS", `${r.replans}`, "routes changed"],
+    ["RISK EXPOSURE", `${r.risk_exposure}`, "unstable cells entered"],
+    ["DRONES LOST", `${r.drones_lost}/${r.drones_total}`, r.drones_lost ? "Iron Legion casualties" : "no losses"],
+    ["CRITICAL SAVED", `${r.critical_saved}/${r.critical_total}`, "priority 3+ survivors"],
+  ];
+  const grid = $("report-grid");
+  grid.replaceChildren();
+  for (const [k, v, sub] of tiles) {
+    const tile = document.createElement("div");
+    tile.className = "stat";
+    const kk = document.createElement("div"); kk.className = "k"; kk.textContent = k;
+    const vv = document.createElement("div"); vv.className = "v"; vv.textContent = v;
+    const ss = document.createElement("div"); ss.className = "sub2"; ss.textContent = sub;
+    tile.append(kk, vv, ss);
+    grid.append(tile);
+  }
+  $("report").classList.add("show");
+  $("report-close").focus();
+}
+
+function hideReport() {
+  $("report").classList.remove("show");
+}
+
+$("report-close").onclick = hideReport;
+$("report-again").onclick = runDemo;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideReport(); });
+
+// ---------------------------------------------------------------- integrations
+let mlOnline = null;
+
+function setMlChip(online) {
+  if (online === null || online === undefined) return; // unknown: keep last shown value
+  mlOnline = online;
+  const chip = $("ml-chip");
+  chip.textContent = online ? "ML: ONLINE" : "ML: OFFLINE";
+  chip.className = "chip " + (online ? "online" : "offline");
+}
+
+async function pollMl() {
+  try {
+    const r = await api("/ml_status");
+    setMlChip(r.ml_online);
+  } catch {
+    setMlChip(false);
+  }
+}
+
+// Live API when the ML server is up; otherwise its last saved risk_map.json.
+$("load-ml").onclick = () =>
+  apply(api(mlOnline ? "/refresh_risk" : "/load_risk_file", "POST"), { animate: false, pauseOnError: false });
+$("load-cv").onclick = () =>
+  apply(api("/load_survivors_file", "POST"), { animate: false, pauseOnError: false });
+
+// ---------------------------------------------------------------- boot
+apply(api("/state"), { animate: false });
+pollMl();
+setInterval(pollMl, 5000);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

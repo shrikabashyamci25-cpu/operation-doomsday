@@ -1,0 +1,2102 @@
+{
+  "0,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.943,
+    "shelter_capacity": 1279,
+    "population_density": 1756
+  },
+  "1,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.959,
+    "shelter_capacity": 1077,
+    "population_density": 1414
+  },
+  "2,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.93,
+    "shelter_capacity": 856,
+    "population_density": 496
+  },
+  "3,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.942,
+    "shelter_capacity": 1249,
+    "population_density": 253
+  },
+  "4,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.956,
+    "shelter_capacity": 957,
+    "population_density": 434
+  },
+  "5,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.91,
+    "shelter_capacity": 947,
+    "population_density": 873
+  },
+  "6,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.901,
+    "shelter_capacity": 333,
+    "population_density": 1144
+  },
+  "7,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.798,
+    "shelter_capacity": 640,
+    "population_density": 725
+  },
+  "8,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.896,
+    "shelter_capacity": 1746,
+    "population_density": 1468
+  },
+  "9,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.874,
+    "shelter_capacity": 790,
+    "population_density": 311
+  },
+  "10,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.868,
+    "shelter_capacity": 1686,
+    "population_density": 688
+  },
+  "11,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.807,
+    "shelter_capacity": 1866,
+    "population_density": 113
+  },
+  "12,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.914,
+    "shelter_capacity": 1128,
+    "population_density": 1168
+  },
+  "13,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.927,
+    "shelter_capacity": 203,
+    "population_density": 634
+  },
+  "14,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.817,
+    "shelter_capacity": 1330,
+    "population_density": 359
+  },
+  "15,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.883,
+    "shelter_capacity": 1241,
+    "population_density": 1739
+  },
+  "16,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.856,
+    "shelter_capacity": 581,
+    "population_density": 1087
+  },
+  "17,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.748,
+    "shelter_capacity": 1725,
+    "population_density": 32
+  },
+  "18,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.868,
+    "shelter_capacity": 852,
+    "population_density": 566
+  },
+  "19,0": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.931,
+    "shelter_capacity": 99,
+    "population_density": 127
+  },
+  "0,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.944,
+    "shelter_capacity": 128,
+    "population_density": 1582
+  },
+  "1,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.9,
+    "shelter_capacity": 456,
+    "population_density": 5000
+  },
+  "2,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.967,
+    "shelter_capacity": 1127,
+    "population_density": 324
+  },
+  "3,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.947,
+    "shelter_capacity": 1630,
+    "population_density": 586
+  },
+  "4,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.713,
+    "shelter_capacity": 160,
+    "population_density": 423
+  },
+  "5,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.899,
+    "shelter_capacity": 39,
+    "population_density": 773
+  },
+  "6,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.923,
+    "shelter_capacity": 1108,
+    "population_density": 1037
+  },
+  "7,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.853,
+    "shelter_capacity": 811,
+    "population_density": 1972
+  },
+  "8,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.894,
+    "shelter_capacity": 883,
+    "population_density": 202
+  },
+  "9,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.754,
+    "shelter_capacity": 1342,
+    "population_density": 2621
+  },
+  "10,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.807,
+    "shelter_capacity": 1607,
+    "population_density": 214
+  },
+  "11,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.875,
+    "shelter_capacity": 1892,
+    "population_density": 718
+  },
+  "12,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.825,
+    "shelter_capacity": 1372,
+    "population_density": 1734
+  },
+  "13,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.907,
+    "shelter_capacity": 5,
+    "population_density": 1111
+  },
+  "14,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.921,
+    "shelter_capacity": 301,
+    "population_density": 213
+  },
+  "15,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.891,
+    "shelter_capacity": 1133,
+    "population_density": 269
+  },
+  "16,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.898,
+    "shelter_capacity": 1839,
+    "population_density": 342
+  },
+  "17,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.877,
+    "shelter_capacity": 140,
+    "population_density": 517
+  },
+  "18,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.878,
+    "shelter_capacity": 1005,
+    "population_density": 1714
+  },
+  "19,1": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.862,
+    "shelter_capacity": 674,
+    "population_density": 149
+  },
+  "0,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.955,
+    "shelter_capacity": 813,
+    "population_density": 868
+  },
+  "1,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.954,
+    "shelter_capacity": 455,
+    "population_density": 1002
+  },
+  "2,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.952,
+    "shelter_capacity": 458,
+    "population_density": 951
+  },
+  "3,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.945,
+    "shelter_capacity": 438,
+    "population_density": 868
+  },
+  "4,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.926,
+    "shelter_capacity": 169,
+    "population_density": 2485
+  },
+  "5,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.957,
+    "shelter_capacity": 1043,
+    "population_density": 886
+  },
+  "6,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.863,
+    "shelter_capacity": 815,
+    "population_density": 1283
+  },
+  "7,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.814,
+    "shelter_capacity": 1169,
+    "population_density": 956
+  },
+  "8,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.878,
+    "shelter_capacity": 1176,
+    "population_density": 3271
+  },
+  "9,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.774,
+    "shelter_capacity": 1699,
+    "population_density": 81
+  },
+  "10,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.926,
+    "shelter_capacity": 679,
+    "population_density": 1962
+  },
+  "11,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.882,
+    "shelter_capacity": 1536,
+    "population_density": 419
+  },
+  "12,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.908,
+    "shelter_capacity": 678,
+    "population_density": 411
+  },
+  "13,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.919,
+    "shelter_capacity": 1321,
+    "population_density": 206
+  },
+  "14,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.824,
+    "shelter_capacity": 1609,
+    "population_density": 84
+  },
+  "15,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.9,
+    "shelter_capacity": 793,
+    "population_density": 371
+  },
+  "16,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.881,
+    "shelter_capacity": 806,
+    "population_density": 273
+  },
+  "17,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.925,
+    "shelter_capacity": 1141,
+    "population_density": 892
+  },
+  "18,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.733,
+    "shelter_capacity": 221,
+    "population_density": 124
+  },
+  "19,2": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.89,
+    "shelter_capacity": 912,
+    "population_density": 2279
+  },
+  "0,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.908,
+    "shelter_capacity": 156,
+    "population_density": 714
+  },
+  "1,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.922,
+    "shelter_capacity": 416,
+    "population_density": 425
+  },
+  "2,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.886,
+    "shelter_capacity": 1183,
+    "population_density": 267
+  },
+  "3,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.894,
+    "shelter_capacity": 1588,
+    "population_density": 247
+  },
+  "4,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.9,
+    "shelter_capacity": 1448,
+    "population_density": 175
+  },
+  "5,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.914,
+    "shelter_capacity": 389,
+    "population_density": 315
+  },
+  "6,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.952,
+    "shelter_capacity": 277,
+    "population_density": 547
+  },
+  "7,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.947,
+    "shelter_capacity": 865,
+    "population_density": 456
+  },
+  "8,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.905,
+    "shelter_capacity": 790,
+    "population_density": 132
+  },
+  "9,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.85,
+    "shelter_capacity": 705,
+    "population_density": 417
+  },
+  "10,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.877,
+    "shelter_capacity": 1482,
+    "population_density": 222
+  },
+  "11,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.853,
+    "shelter_capacity": 1245,
+    "population_density": 638
+  },
+  "12,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.886,
+    "shelter_capacity": 1062,
+    "population_density": 3514
+  },
+  "13,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.907,
+    "shelter_capacity": 1019,
+    "population_density": 1017
+  },
+  "14,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.92,
+    "shelter_capacity": 1012,
+    "population_density": 398
+  },
+  "15,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.86,
+    "shelter_capacity": 1089,
+    "population_density": 107
+  },
+  "16,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.923,
+    "shelter_capacity": 1819,
+    "population_density": 132
+  },
+  "17,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.9,
+    "shelter_capacity": 1627,
+    "population_density": 100
+  },
+  "18,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.822,
+    "shelter_capacity": 1543,
+    "population_density": 1125
+  },
+  "19,3": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.878,
+    "shelter_capacity": 1423,
+    "population_density": 253
+  },
+  "0,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.929,
+    "shelter_capacity": 183,
+    "population_density": 579
+  },
+  "1,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.942,
+    "shelter_capacity": 870,
+    "population_density": 292
+  },
+  "2,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.907,
+    "shelter_capacity": 1183,
+    "population_density": 596
+  },
+  "3,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.943,
+    "shelter_capacity": 468,
+    "population_density": 2212
+  },
+  "4,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.921,
+    "shelter_capacity": 1027,
+    "population_density": 274
+  },
+  "5,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.922,
+    "shelter_capacity": 110,
+    "population_density": 387
+  },
+  "6,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.865,
+    "shelter_capacity": 399,
+    "population_density": 243
+  },
+  "7,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.838,
+    "shelter_capacity": 719,
+    "population_density": 1305
+  },
+  "8,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.835,
+    "shelter_capacity": 136,
+    "population_density": 195
+  },
+  "9,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.836,
+    "shelter_capacity": 848,
+    "population_density": 175
+  },
+  "10,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.912,
+    "shelter_capacity": 400,
+    "population_density": 135
+  },
+  "11,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.91,
+    "shelter_capacity": 1457,
+    "population_density": 133
+  },
+  "12,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.797,
+    "shelter_capacity": 624,
+    "population_density": 872
+  },
+  "13,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.884,
+    "shelter_capacity": 705,
+    "population_density": 5000
+  },
+  "14,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.914,
+    "shelter_capacity": 1514,
+    "population_density": 201
+  },
+  "15,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.832,
+    "shelter_capacity": 930,
+    "population_density": 1410
+  },
+  "16,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.895,
+    "shelter_capacity": 100,
+    "population_density": 700
+  },
+  "17,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.822,
+    "shelter_capacity": 414,
+    "population_density": 180
+  },
+  "18,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.902,
+    "shelter_capacity": 1038,
+    "population_density": 412
+  },
+  "19,4": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.875,
+    "shelter_capacity": 351,
+    "population_density": 431
+  },
+  "0,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.953,
+    "shelter_capacity": 352,
+    "population_density": 272
+  },
+  "1,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.885,
+    "shelter_capacity": 1191,
+    "population_density": 3754
+  },
+  "2,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.869,
+    "shelter_capacity": 876,
+    "population_density": 80
+  },
+  "3,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.926,
+    "shelter_capacity": 503,
+    "population_density": 797
+  },
+  "4,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.901,
+    "shelter_capacity": 1063,
+    "population_density": 758
+  },
+  "5,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.816,
+    "shelter_capacity": 1094,
+    "population_density": 305
+  },
+  "6,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.907,
+    "shelter_capacity": 58,
+    "population_density": 632
+  },
+  "7,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.808,
+    "shelter_capacity": 511,
+    "population_density": 1309
+  },
+  "8,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.89,
+    "shelter_capacity": 505,
+    "population_density": 634
+  },
+  "9,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.861,
+    "shelter_capacity": 1470,
+    "population_density": 826
+  },
+  "10,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.92,
+    "shelter_capacity": 80,
+    "population_density": 1088
+  },
+  "11,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.884,
+    "shelter_capacity": 546,
+    "population_density": 71
+  },
+  "12,5": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.849,
+    "shelter_capacity": 229,
+    "population_density": 2388
+  },
+  "13,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.838,
+    "shelter_capacity": 1311,
+    "population_density": 5000
+  },
+  "14,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.864,
+    "shelter_capacity": 1421,
+    "population_density": 1452
+  },
+  "15,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.871,
+    "shelter_capacity": 103,
+    "population_density": 1500
+  },
+  "16,5": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.913,
+    "shelter_capacity": 1542,
+    "population_density": 133
+  },
+  "17,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.844,
+    "shelter_capacity": 915,
+    "population_density": 483
+  },
+  "18,5": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.923,
+    "shelter_capacity": 207,
+    "population_density": 241
+  },
+  "19,5": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.855,
+    "shelter_capacity": 1184,
+    "population_density": 302
+  },
+  "0,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.96,
+    "shelter_capacity": 470,
+    "population_density": 1432
+  },
+  "1,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.86,
+    "shelter_capacity": 1366,
+    "population_density": 243
+  },
+  "2,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.92,
+    "shelter_capacity": 137,
+    "population_density": 478
+  },
+  "3,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.842,
+    "shelter_capacity": 661,
+    "population_density": 80
+  },
+  "4,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.929,
+    "shelter_capacity": 942,
+    "population_density": 464
+  },
+  "5,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.926,
+    "shelter_capacity": 1362,
+    "population_density": 595
+  },
+  "6,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.864,
+    "shelter_capacity": 1538,
+    "population_density": 269
+  },
+  "7,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.847,
+    "shelter_capacity": 948,
+    "population_density": 265
+  },
+  "8,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.882,
+    "shelter_capacity": 84,
+    "population_density": 3591
+  },
+  "9,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.891,
+    "shelter_capacity": 682,
+    "population_density": 162
+  },
+  "10,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.923,
+    "shelter_capacity": 521,
+    "population_density": 190
+  },
+  "11,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.905,
+    "shelter_capacity": 1280,
+    "population_density": 242
+  },
+  "12,6": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.937,
+    "shelter_capacity": 707,
+    "population_density": 1805
+  },
+  "13,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.806,
+    "shelter_capacity": 587,
+    "population_density": 4453
+  },
+  "14,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.924,
+    "shelter_capacity": 690,
+    "population_density": 759
+  },
+  "15,6": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.924,
+    "shelter_capacity": 1306,
+    "population_density": 265
+  },
+  "16,6": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.917,
+    "shelter_capacity": 122,
+    "population_density": 355
+  },
+  "17,6": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.906,
+    "shelter_capacity": 790,
+    "population_density": 1579
+  },
+  "18,6": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.887,
+    "shelter_capacity": 495,
+    "population_density": 218
+  },
+  "19,6": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.888,
+    "shelter_capacity": 645,
+    "population_density": 2328
+  },
+  "0,7": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.896,
+    "shelter_capacity": 1309,
+    "population_density": 2245
+  },
+  "1,7": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.936,
+    "shelter_capacity": 728,
+    "population_density": 584
+  },
+  "2,7": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.951,
+    "shelter_capacity": 255,
+    "population_density": 1039
+  },
+  "3,7": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.877,
+    "shelter_capacity": 770,
+    "population_density": 1152
+  },
+  "4,7": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.841,
+    "shelter_capacity": 89,
+    "population_density": 2576
+  },
+  "5,7": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.888,
+    "shelter_capacity": 154,
+    "population_density": 190
+  },
+  "6,7": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.874,
+    "shelter_capacity": 684,
+    "population_density": 1774
+  },
+  "7,7": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.964,
+    "shelter_capacity": 1336,
+    "population_density": 374
+  },
+  "8,7": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.92,
+    "shelter_capacity": 402,
+    "population_density": 252
+  },
+  "9,7": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.833,
+    "shelter_capacity": 704,
+    "population_density": 603
+  },
+  "10,7": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.963,
+    "shelter_capacity": 1156,
+    "population_density": 439
+  },
+  "11,7": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.981,
+    "shelter_capacity": 971,
+    "population_density": 202
+  },
+  "12,7": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.941,
+    "shelter_capacity": 1038,
+    "population_density": 110
+  },
+  "13,7": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.832,
+    "shelter_capacity": 558,
+    "population_density": 212
+  },
+  "14,7": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.918,
+    "shelter_capacity": 719,
+    "population_density": 2327
+  },
+  "15,7": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.589,
+    "shelter_capacity": 693,
+    "population_density": 3876
+  },
+  "16,7": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.991,
+    "shelter_capacity": 317,
+    "population_density": 1043
+  },
+  "17,7": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.935,
+    "shelter_capacity": 51,
+    "population_density": 1782
+  },
+  "18,7": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.966,
+    "shelter_capacity": 297,
+    "population_density": 324
+  },
+  "19,7": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.902,
+    "shelter_capacity": 181,
+    "population_density": 504
+  },
+  "0,8": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.894,
+    "shelter_capacity": 122,
+    "population_density": 722
+  },
+  "1,8": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.752,
+    "shelter_capacity": 648,
+    "population_density": 184
+  },
+  "2,8": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.949,
+    "shelter_capacity": 1539,
+    "population_density": 202
+  },
+  "3,8": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.846,
+    "shelter_capacity": 816,
+    "population_density": 600
+  },
+  "4,8": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.817,
+    "shelter_capacity": 277,
+    "population_density": 395
+  },
+  "5,8": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.937,
+    "shelter_capacity": 1368,
+    "population_density": 188
+  },
+  "6,8": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.853,
+    "shelter_capacity": 75,
+    "population_density": 801
+  },
+  "7,8": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.792,
+    "shelter_capacity": 1604,
+    "population_density": 418
+  },
+  "8,8": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.936,
+    "shelter_capacity": 1117,
+    "population_density": 1512
+  },
+  "9,8": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.969,
+    "shelter_capacity": 487,
+    "population_density": 541
+  },
+  "10,8": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.932,
+    "shelter_capacity": 451,
+    "population_density": 403
+  },
+  "11,8": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.956,
+    "shelter_capacity": 442,
+    "population_density": 618
+  },
+  "12,8": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.799,
+    "shelter_capacity": 1,
+    "population_density": 458
+  },
+  "13,8": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.931,
+    "shelter_capacity": 11,
+    "population_density": 279
+  },
+  "14,8": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.893,
+    "shelter_capacity": 332,
+    "population_density": 364
+  },
+  "15,8": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.837,
+    "shelter_capacity": 31,
+    "population_density": 1152
+  },
+  "16,8": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.946,
+    "shelter_capacity": 0,
+    "population_density": 1039
+  },
+  "17,8": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.971,
+    "shelter_capacity": 0,
+    "population_density": 1970
+  },
+  "18,8": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.978,
+    "shelter_capacity": 0,
+    "population_density": 100
+  },
+  "19,8": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.963,
+    "shelter_capacity": 933,
+    "population_density": 367
+  },
+  "0,9": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.902,
+    "shelter_capacity": 1298,
+    "population_density": 359
+  },
+  "1,9": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.941,
+    "shelter_capacity": 197,
+    "population_density": 646
+  },
+  "2,9": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.898,
+    "shelter_capacity": 1326,
+    "population_density": 346
+  },
+  "3,9": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.912,
+    "shelter_capacity": 823,
+    "population_density": 325
+  },
+  "4,9": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.953,
+    "shelter_capacity": 1141,
+    "population_density": 1191
+  },
+  "5,9": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.825,
+    "shelter_capacity": 1166,
+    "population_density": 650
+  },
+  "6,9": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.906,
+    "shelter_capacity": 1435,
+    "population_density": 169
+  },
+  "7,9": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.834,
+    "shelter_capacity": 194,
+    "population_density": 2068
+  },
+  "8,9": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.867,
+    "shelter_capacity": 1242,
+    "population_density": 1475
+  },
+  "9,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.774,
+    "shelter_capacity": 285,
+    "population_density": 306
+  },
+  "10,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.964,
+    "shelter_capacity": 169,
+    "population_density": 1250
+  },
+  "11,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.947,
+    "shelter_capacity": 31,
+    "population_density": 261
+  },
+  "12,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.898,
+    "shelter_capacity": 80,
+    "population_density": 1678
+  },
+  "13,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.845,
+    "shelter_capacity": 84,
+    "population_density": 437
+  },
+  "14,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.897,
+    "shelter_capacity": 361,
+    "population_density": 244
+  },
+  "15,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.978,
+    "shelter_capacity": 42,
+    "population_density": 374
+  },
+  "16,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.935,
+    "shelter_capacity": 562,
+    "population_density": 253
+  },
+  "17,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.938,
+    "shelter_capacity": 199,
+    "population_density": 659
+  },
+  "18,9": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.984,
+    "shelter_capacity": 564,
+    "population_density": 648
+  },
+  "19,9": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.954,
+    "shelter_capacity": 54,
+    "population_density": 564
+  },
+  "0,10": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.86,
+    "shelter_capacity": 1397,
+    "population_density": 312
+  },
+  "1,10": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.861,
+    "shelter_capacity": 1626,
+    "population_density": 14
+  },
+  "2,10": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.915,
+    "shelter_capacity": 14,
+    "population_density": 597
+  },
+  "3,10": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.762,
+    "shelter_capacity": 878,
+    "population_density": 81
+  },
+  "4,10": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.914,
+    "shelter_capacity": 186,
+    "population_density": 695
+  },
+  "5,10": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.847,
+    "shelter_capacity": 1058,
+    "population_density": 1687
+  },
+  "6,10": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.946,
+    "shelter_capacity": 150,
+    "population_density": 716
+  },
+  "7,10": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.908,
+    "shelter_capacity": 1174,
+    "population_density": 368
+  },
+  "8,10": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.966,
+    "shelter_capacity": 184,
+    "population_density": 454
+  },
+  "9,10": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.951,
+    "shelter_capacity": 653,
+    "population_density": 476
+  },
+  "10,10": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.994,
+    "shelter_capacity": 354,
+    "population_density": 314
+  },
+  "11,10": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.955,
+    "shelter_capacity": 0,
+    "population_density": 303
+  },
+  "12,10": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.966,
+    "shelter_capacity": 18,
+    "population_density": 216
+  },
+  "13,10": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.929,
+    "shelter_capacity": 0,
+    "population_density": 1786
+  },
+  "14,10": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.889,
+    "shelter_capacity": 18,
+    "population_density": 536
+  },
+  "15,10": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.933,
+    "shelter_capacity": 0,
+    "population_density": 1416
+  },
+  "16,10": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.881,
+    "shelter_capacity": 152,
+    "population_density": 424
+  },
+  "17,10": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.899,
+    "shelter_capacity": 592,
+    "population_density": 585
+  },
+  "18,10": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.858,
+    "shelter_capacity": 589,
+    "population_density": 459
+  },
+  "19,10": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.884,
+    "shelter_capacity": 126,
+    "population_density": 865
+  },
+  "0,11": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.925,
+    "shelter_capacity": 1042,
+    "population_density": 1244
+  },
+  "1,11": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.948,
+    "shelter_capacity": 1239,
+    "population_density": 692
+  },
+  "2,11": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.787,
+    "shelter_capacity": 1368,
+    "population_density": 277
+  },
+  "3,11": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.867,
+    "shelter_capacity": 766,
+    "population_density": 249
+  },
+  "4,11": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.884,
+    "shelter_capacity": 513,
+    "population_density": 2861
+  },
+  "5,11": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.82,
+    "shelter_capacity": 17,
+    "population_density": 411
+  },
+  "6,11": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.831,
+    "shelter_capacity": 802,
+    "population_density": 407
+  },
+  "7,11": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.888,
+    "shelter_capacity": 885,
+    "population_density": 2356
+  },
+  "8,11": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.808,
+    "shelter_capacity": 581,
+    "population_density": 1616
+  },
+  "9,11": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.751,
+    "shelter_capacity": 570,
+    "population_density": 928
+  },
+  "10,11": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.953,
+    "shelter_capacity": 40,
+    "population_density": 365
+  },
+  "11,11": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.801,
+    "shelter_capacity": 0,
+    "population_density": 5000
+  },
+  "12,11": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.932,
+    "shelter_capacity": 85,
+    "population_density": 806
+  },
+  "13,11": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.969,
+    "shelter_capacity": 0,
+    "population_density": 941
+  },
+  "14,11": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.99,
+    "shelter_capacity": 0,
+    "population_density": 458
+  },
+  "15,11": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.925,
+    "shelter_capacity": 0,
+    "population_density": 132
+  },
+  "16,11": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.846,
+    "shelter_capacity": 435,
+    "population_density": 143
+  },
+  "17,11": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.967,
+    "shelter_capacity": 298,
+    "population_density": 818
+  },
+  "18,11": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.948,
+    "shelter_capacity": 640,
+    "population_density": 805
+  },
+  "19,11": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.962,
+    "shelter_capacity": 1033,
+    "population_density": 428
+  },
+  "0,12": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.927,
+    "shelter_capacity": 1190,
+    "population_density": 168
+  },
+  "1,12": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.915,
+    "shelter_capacity": 1020,
+    "population_density": 128
+  },
+  "2,12": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.955,
+    "shelter_capacity": 109,
+    "population_density": 392
+  },
+  "3,12": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.84,
+    "shelter_capacity": 942,
+    "population_density": 126
+  },
+  "4,12": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.879,
+    "shelter_capacity": 477,
+    "population_density": 1337
+  },
+  "5,12": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.873,
+    "shelter_capacity": 689,
+    "population_density": 1724
+  },
+  "6,12": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.932,
+    "shelter_capacity": 724,
+    "population_density": 5000
+  },
+  "7,12": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.889,
+    "shelter_capacity": 1515,
+    "population_density": 1310
+  },
+  "8,12": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.876,
+    "shelter_capacity": 1064,
+    "population_density": 301
+  },
+  "9,12": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.98,
+    "shelter_capacity": 805,
+    "population_density": 227
+  },
+  "10,12": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.913,
+    "shelter_capacity": 150,
+    "population_density": 17
+  },
+  "11,12": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.867,
+    "shelter_capacity": 361,
+    "population_density": 300
+  },
+  "12,12": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.846,
+    "shelter_capacity": 587,
+    "population_density": 456
+  },
+  "13,12": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.918,
+    "shelter_capacity": 0,
+    "population_density": 1433
+  },
+  "14,12": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.953,
+    "shelter_capacity": 0,
+    "population_density": 1003
+  },
+  "15,12": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.96,
+    "shelter_capacity": 88,
+    "population_density": 980
+  },
+  "16,12": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.96,
+    "shelter_capacity": 202,
+    "population_density": 674
+  },
+  "17,12": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.927,
+    "shelter_capacity": 131,
+    "population_density": 1054
+  },
+  "18,12": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.847,
+    "shelter_capacity": 162,
+    "population_density": 2316
+  },
+  "19,12": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.964,
+    "shelter_capacity": 537,
+    "population_density": 187
+  },
+  "0,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.947,
+    "shelter_capacity": 812,
+    "population_density": 344
+  },
+  "1,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.89,
+    "shelter_capacity": 1289,
+    "population_density": 135
+  },
+  "2,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.893,
+    "shelter_capacity": 536,
+    "population_density": 2748
+  },
+  "3,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.895,
+    "shelter_capacity": 287,
+    "population_density": 1991
+  },
+  "4,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.824,
+    "shelter_capacity": 797,
+    "population_density": 1155
+  },
+  "5,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.848,
+    "shelter_capacity": 134,
+    "population_density": 164
+  },
+  "6,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.89,
+    "shelter_capacity": 844,
+    "population_density": 647
+  },
+  "7,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.886,
+    "shelter_capacity": 988,
+    "population_density": 430
+  },
+  "8,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.961,
+    "shelter_capacity": 1357,
+    "population_density": 590
+  },
+  "9,13": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.923,
+    "shelter_capacity": 157,
+    "population_density": 451
+  },
+  "10,13": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.954,
+    "shelter_capacity": 477,
+    "population_density": 915
+  },
+  "11,13": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.954,
+    "shelter_capacity": 1060,
+    "population_density": 366
+  },
+  "12,13": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.951,
+    "shelter_capacity": 142,
+    "population_density": 1279
+  },
+  "13,13": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.913,
+    "shelter_capacity": 258,
+    "population_density": 693
+  },
+  "14,13": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.913,
+    "shelter_capacity": 189,
+    "population_density": 406
+  },
+  "15,13": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.936,
+    "shelter_capacity": 15,
+    "population_density": 486
+  },
+  "16,13": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.95,
+    "shelter_capacity": 0,
+    "population_density": 350
+  },
+  "17,13": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.932,
+    "shelter_capacity": 387,
+    "population_density": 1228
+  },
+  "18,13": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.895,
+    "shelter_capacity": 406,
+    "population_density": 415
+  },
+  "19,13": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.949,
+    "shelter_capacity": 816,
+    "population_density": 731
+  },
+  "0,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.88,
+    "shelter_capacity": 1846,
+    "population_density": 367
+  },
+  "1,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.869,
+    "shelter_capacity": 1064,
+    "population_density": 123
+  },
+  "2,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.918,
+    "shelter_capacity": 909,
+    "population_density": 1347
+  },
+  "3,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.833,
+    "shelter_capacity": 1513,
+    "population_density": 189
+  },
+  "4,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.943,
+    "shelter_capacity": 637,
+    "population_density": 1074
+  },
+  "5,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.788,
+    "shelter_capacity": 17,
+    "population_density": 828
+  },
+  "6,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.813,
+    "shelter_capacity": 505,
+    "population_density": 103
+  },
+  "7,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.91,
+    "shelter_capacity": 908,
+    "population_density": 211
+  },
+  "8,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.929,
+    "shelter_capacity": 1582,
+    "population_density": 325
+  },
+  "9,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.842,
+    "shelter_capacity": 766,
+    "population_density": 239
+  },
+  "10,14": {
+    "status": "safe",
+    "action": "ACCOMMODATE",
+    "confidence": 0.852,
+    "shelter_capacity": 423,
+    "population_density": 166
+  },
+  "11,14": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.915,
+    "shelter_capacity": 1517,
+    "population_density": 1141
+  },
+  "12,14": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.746,
+    "shelter_capacity": 512,
+    "population_density": 428
+  },
+  "13,14": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.882,
+    "shelter_capacity": 115,
+    "population_density": 800
+  },
+  "14,14": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.988,
+    "shelter_capacity": 292,
+    "population_density": 354
+  },
+  "15,14": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.847,
+    "shelter_capacity": 46,
+    "population_density": 739
+  },
+  "16,14": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.817,
+    "shelter_capacity": 28,
+    "population_density": 256
+  },
+  "17,14": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.933,
+    "shelter_capacity": 685,
+    "population_density": 530
+  },
+  "18,14": {
+    "status": "collapsing",
+    "action": "EVACUATE_NOW",
+    "confidence": 0.935,
+    "shelter_capacity": 423,
+    "population_density": 974
+  },
+  "19,14": {
+    "status": "unstable",
+    "action": "EVACUATE",
+    "confidence": 0.913,
+    "shelter_capacity": 1428,
+    "population_density": 569
+  }
+}
