@@ -9,3 +9,4 @@ node_modules/
 aiml/output/
 *.joblib
 __pycache__/
+ml/output/
