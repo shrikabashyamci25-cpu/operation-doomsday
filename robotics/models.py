@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Optional
 
 from config import DRONE_STATUSES, RISK_LEVELS
+from relocation import needs_for
 
 
 @dataclass
@@ -33,9 +34,17 @@ class Survivor:
     rescued: bool = False      # picked up by a drone (may still be in the air)
     delivered: bool = False    # safe in the sanctuary
     assigned_drone: Optional[int] = None
+    shelter: Optional[str] = None  # id of the shelter they were delivered to (None = outside / unsheltered)
+
+    @property
+    def needs(self) -> dict:
+        """Supplies this person needs: food 1, energy 1, medical 2 if critical."""
+        return needs_for(self.priority)
 
     def to_dict(self) -> dict:
-        return asdict(self)
+        d = asdict(self)
+        d["needs"] = self.needs
+        return d
 
 
 @dataclass

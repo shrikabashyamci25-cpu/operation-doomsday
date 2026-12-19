@@ -1,0 +1,20 @@
+{
+  "collapsed_id": "wakanda",
+  "center": [
+    19,
+    7
+  ],
+  "displaced_count": 25,
+  "groups": 11,
+  "critical_people": 4,
+  "simulated": true,
+  "detector": [
+    "blob"
+  ],
+  "frames": [
+    "cv/outputs/annotated_sanctuary_sim_1.png",
+    "cv/outputs/annotated_sanctuary_sim_2.png",
+    "cv/outputs/annotated_sanctuary_sim_3.png"
+  ],
+  "generated_at": "2026-12-19T09:35:22+00:00"
+}

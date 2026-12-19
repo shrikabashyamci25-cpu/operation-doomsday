@@ -62,6 +62,18 @@ def predict_grid(grid_w: int = 20, grid_h: int = 15, seed: Optional[int] = None)
 
     Returns (risk_map, zone_details), both keyed by "x,y".
     """
+    risk_map, zone_details, _ = predict_grid_with_risk(grid_w, grid_h, seed)
+    return risk_map, zone_details
+
+
+def risk_score_from_proba(proba: np.ndarray, classes) -> np.ndarray:
+    """Expected danger in [0, 1] per row: P(unstable) * 0.5 + P(collapsing) * 1.0."""
+    weight = {"safe": 0.0, "unstable": 0.5, "collapsing": 1.0}
+    return proba @ np.array([weight[str(c)] for c in classes])
+
+
+def predict_grid_with_risk(grid_w: int = 20, grid_h: int = 15, seed: Optional[int] = None):
+    """Like predict_grid, plus {"x,y": risk_score} from the model's class probabilities."""
     rng = np.random.default_rng(seed)
     hazard, dist_km, _ = hazard_field(grid_w, grid_h, rng)
 
@@ -70,6 +82,7 @@ def predict_grid(grid_w: int = 20, grid_h: int = 15, seed: Optional[int] = None)
 
     model = load_model()
     proba = model.predict_proba(X)
+    scores = risk_score_from_proba(proba, model.classes_)
     labels = model.classes_[proba.argmax(axis=1)]
     confidence = proba.max(axis=1)
 
@@ -86,7 +99,8 @@ def predict_grid(grid_w: int = 20, grid_h: int = 15, seed: Optional[int] = None)
             "shelter_capacity": int(X.at[k, "shelter_capacity"]),
             "population_density": int(X.at[k, "population_density"]),
         }
-    return risk_map, zone_details
+    risk_scores = {f"{k % grid_w},{k // grid_w}": round(float(v), 4) for k, v in enumerate(scores)}
+    return risk_map, zone_details, risk_scores
 
 
 def accommodation_zones(zone_details: dict[str, dict]) -> list[dict]:

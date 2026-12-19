@@ -1,0 +1,35 @@
+[
+  {
+    "id": "asgard",
+    "name": "New Asgard",
+    "capacity": 15,
+    "occupants": 0,
+    "estimated_density": 0.0,
+    "status": "OK",
+    "projected_occupants_unmanaged": 0,
+    "projected_density_unmanaged": 0.0,
+    "projected_status_unmanaged": "OK"
+  },
+  {
+    "id": "kamartaj",
+    "name": "Kamar-Taj",
+    "capacity": 12,
+    "occupants": 0,
+    "estimated_density": 0.0,
+    "status": "OK",
+    "projected_occupants_unmanaged": 15,
+    "projected_density_unmanaged": 1.25,
+    "projected_status_unmanaged": "OVERCROWDED"
+  },
+  {
+    "id": "compound",
+    "name": "Avengers Compound",
+    "capacity": 10,
+    "occupants": 0,
+    "estimated_density": 0.0,
+    "status": "OK",
+    "projected_occupants_unmanaged": 10,
+    "projected_density_unmanaged": 1.0,
+    "projected_status_unmanaged": "NEAR CAPACITY"
+  }
+]

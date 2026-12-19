@@ -1,0 +1,6 @@
+[
+  {"id": "wakanda", "name": "Wakanda", "x": 19, "y": 7, "primary": true, "capacity": 40, "occupants": 25, "food": 120, "energy": 100, "medical": 60, "status": "active"},
+  {"id": "asgard", "name": "New Asgard", "x": 0, "y": 7, "capacity": 15, "occupants": 0, "food": 40, "energy": 35, "medical": 20, "status": "active"},
+  {"id": "kamartaj", "name": "Kamar-Taj", "x": 10, "y": 0, "capacity": 12, "occupants": 0, "food": 30, "energy": 30, "medical": 15, "status": "active"},
+  {"id": "compound", "name": "Avengers Compound", "x": 10, "y": 14, "capacity": 10, "occupants": 0, "food": 25, "energy": 25, "medical": 12, "status": "active"}
+]
